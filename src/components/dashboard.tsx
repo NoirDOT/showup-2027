@@ -1,0 +1,898 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { formatNumber, initials, postJson } from "@/lib/client";
+import { formatLongDate, formatShortDate } from "@/lib/date";
+import type { Dashboard, WeekDay } from "@/lib/types";
+import { Logo } from "./logo";
+
+type Notice = { kind: "ok" | "error"; text: string } | null;
+type Notify = (notice: Notice) => void;
+
+type FormProps = {
+  data: Dashboard;
+  onUpdate: (data: Dashboard) => void;
+  onNotice: Notify;
+};
+
+const SMALL_INPUT =
+  "mt-1.5 h-11 w-full rounded-xl border-2 border-ink/10 bg-paper/60 px-3.5 text-sm font-bold outline-none transition placeholder:font-medium placeholder:text-ink/25 focus:border-ink focus:bg-white";
+
+export function DashboardView({
+  initial,
+  onSignedOut,
+}: {
+  initial: Dashboard;
+  onSignedOut: () => void;
+}) {
+  const [data, setData] = useState(initial);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const inToday = data.members.filter((member) => member.checkedInToday).length;
+  const firstName = data.user.name.split(" ")[0] || data.user.name;
+  const shareUrl = buildShareUrl(data);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Could not sign out.");
+      onSignedOut();
+    } catch {
+      setNotice({ kind: "error", text: "Could not sign out. Try again." });
+      setSigningOut(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-ink/10 bg-paper/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Logo />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1.5 text-xs font-extrabold sm:inline-flex">
+              <span
+                className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[9px] text-lime"
+                aria-hidden="true"
+              >
+                {initials(data.user.name)}
+              </span>
+              {data.user.name}
+            </span>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+            >
+              {signingOut ? "Signing out..." : "Sign out"}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-muted">
+              {formatLongDate(data.date)}
+            </p>
+            <h1 className="mt-1.5 text-3xl font-black tracking-[-0.05em] sm:text-4xl">
+              Today, {firstName}.
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+              One check-in. Three numbers. That is enough to keep the week moving.
+            </p>
+          </div>
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-full border-2 border-ink bg-lime px-5 text-sm font-extrabold text-ink transition hover:-translate-y-0.5 hover:shadow-[0_6px_0_#172019] sm:self-auto"
+          >
+            Share my week on WhatsApp
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        {notice && (
+          <div
+            role={notice.kind === "error" ? "alert" : "status"}
+            className={`mt-5 flex items-start justify-between gap-4 rounded-2xl border px-4 py-3 text-sm font-bold ${
+              notice.kind === "error"
+                ? "border-coral/40 bg-coral/10 text-[#8c2f1c]"
+                : "border-forest/20 bg-lime text-ink"
+            }`}
+          >
+            <span className="leading-snug">{notice.text}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Dismiss message"
+              className="-mr-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-base leading-none hover:bg-ink/10"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
+        <section
+          aria-label="Your numbers"
+          className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+        >
+          <StatCard
+            label="Check-in streak"
+            value={String(data.checkinStreak)}
+            unit={data.checkinStreak === 1 ? "day" : "days"}
+            note={
+              data.today
+                ? "Checked in today. Keep it up."
+                : data.checkinStreak === 0
+                  ? "Check in today to start."
+                  : "Check in today to keep it."
+            }
+            tone="lime"
+          />
+          <StatCard
+            label="Exercise streak"
+            value={String(data.exerciseStreak)}
+            unit={data.exerciseStreak === 1 ? "day" : "days"}
+            note={
+              data.today?.exerciseMinutes
+                ? "Exercise logged today."
+                : "Any exercise minutes count."
+            }
+            tone="dark"
+          />
+          <StatCard
+            label="Weekly goals"
+            value={`${data.progress.goalsMet}/4`}
+            note={
+              data.progress.goalsMet === 4
+                ? "All four goals are hit."
+                : "Goals hit so far this week."
+            }
+          />
+          <StatCard
+            label="Group today"
+            value={`${inToday}/${data.memberCount}`}
+            note="Checked in so far today."
+          />
+        </section>
+
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <DailyCheckinForm
+              key={data.today?.updatedAt ?? "not-checked-in"}
+              data={data}
+              onUpdate={setData}
+              onNotice={setNotice}
+            />
+            <WeekProgressCard data={data} />
+          </div>
+
+          <div className="space-y-6 lg:col-span-5">
+            <WeightCard
+              key={
+                data.weight
+                  ? `${data.weight.date}-${data.weight.weightKg}`
+                  : "no-weight"
+              }
+              data={data}
+              onUpdate={setData}
+              onNotice={setNotice}
+            />
+            <WeeklyGoalsForm
+              key={`${data.goals.weekStart}-${data.goals.calorieGoal}-${data.goals.calorieDaysGoal}-${data.goals.stepGoal}-${data.goals.stepDaysGoal}-${data.goals.exerciseDaysGoal}`}
+              data={data}
+              onUpdate={setData}
+              onNotice={setNotice}
+            />
+          </div>
+        </div>
+
+        <GroupBoard data={data} inToday={inToday} />
+
+        <p className="mt-8 text-center text-xs font-semibold text-muted">
+          Keep the chat in WhatsApp. Keep the numbers here.
+        </p>
+      </main>
+    </div>
+  );
+}
+
+function StatCard({
+  label,
+  value,
+  unit,
+  note,
+  tone = "card",
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  note: string;
+  tone?: "card" | "lime" | "dark";
+}) {
+  const toneClass =
+    tone === "lime"
+      ? "border-ink/10 bg-lime text-ink"
+      : tone === "dark"
+        ? "border-ink bg-ink text-paper"
+        : "border-ink/10 bg-card text-ink";
+  const mutedClass = tone === "dark" ? "text-paper/65" : "text-ink/60";
+
+  return (
+    <div className={`rounded-[1.5rem] border p-4 sm:p-5 ${toneClass}`}>
+      <div className="flex items-start justify-between gap-2">
+        <p
+          className={`text-[10px] font-extrabold uppercase tracking-[0.15em] ${
+            tone === "dark" ? "text-paper/65" : "text-ink/65"
+          }`}
+        >
+          {label}
+        </p>
+        <span
+          aria-hidden="true"
+          className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
+            tone === "dark" ? "bg-lime" : "bg-ink"
+          }`}
+        />
+      </div>
+      <p className="mt-3 flex items-baseline gap-1.5">
+        <span className="number text-4xl font-black sm:text-[2.6rem]">{value}</span>
+        {unit && <span className={`text-xs font-bold ${mutedClass}`}>{unit}</span>}
+      </p>
+      <p className={`mt-1.5 text-[11px] font-semibold leading-snug ${mutedClass}`}>
+        {note}
+      </p>
+    </div>
+  );
+}
+
+function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
+  const [calories, setCalories] = useState(
+    data.today?.calories?.toString() ?? "",
+  );
+  const [steps, setSteps] = useState(data.today?.steps?.toString() ?? "");
+  const [exercise, setExercise] = useState(
+    data.today?.exerciseMinutes?.toString() ?? "",
+  );
+  const [busy, setBusy] = useState(false);
+  const checkedIn = data.today !== null;
+
+  function cleanNumber(value: string): string {
+    return value.replace(/\D/g, "").slice(0, 6);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    const result = await postJson("/api/checkin", {
+      date: data.date,
+      calories: calories.trim() === "" ? null : Number(calories),
+      steps: steps.trim() === "" ? null : Number(steps),
+      exerciseMinutes: exercise.trim() === "" ? null : Number(exercise),
+    });
+    setBusy(false);
+
+    if (!result.ok) {
+      onNotice({ kind: "error", text: result.error });
+      return;
+    }
+
+    onUpdate(result.data);
+    onNotice({
+      kind: "ok",
+      text: checkedIn
+        ? "Daily check-in updated."
+        : "Daily check-in saved. Your streak is updated.",
+    });
+  }
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="eyebrow">Daily check-in</p>
+          <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+            How did today go?
+          </h2>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
+            checkedIn ? "bg-lime text-ink" : "bg-paper text-muted"
+          }`}
+        >
+          {checkedIn ? "Checked in" : "Not yet"}
+        </span>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-5">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Calories
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={calories}
+              onChange={(event) => setCalories(cleanNumber(event.target.value))}
+              placeholder="0"
+              aria-label="Calories eaten today"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+            />
+            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+              Goal: {formatNumber(data.goals.calorieGoal)} kcal or less
+            </span>
+          </label>
+
+          <label className="block">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Steps
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={steps}
+              onChange={(event) => setSteps(cleanNumber(event.target.value))}
+              placeholder="0"
+              aria-label="Steps walked today"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+            />
+            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+              Goal: {formatNumber(data.goals.stepGoal)} steps
+            </span>
+          </label>
+
+          <label className="block">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Exercise
+            </span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={exercise}
+              onChange={(event) => setExercise(cleanNumber(event.target.value))}
+              placeholder="0"
+              aria-label="Exercise minutes today"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+            />
+            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+              Minutes · {data.progress.exerciseDaysMet}/{data.goals.exerciseDaysGoal}{" "}
+              days this week
+            </span>
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xs text-xs leading-relaxed text-muted">
+            Leave a field blank if you did not track it. Saving counts as your
+            daily check-in.
+          </p>
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-12 shrink-0 rounded-full bg-ink px-6 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+          >
+            {busy
+              ? "Saving..."
+              : checkedIn
+                ? "Update check-in"
+                : "Save check-in"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function WeekProgressCard({ data }: { data: Dashboard }) {
+  const { goals, progress, days } = data;
+  const items = [
+    {
+      label: "Under calorie budget",
+      value: progress.calorieDaysMet,
+      target: goals.calorieDaysGoal,
+      detail: `${formatNumber(goals.calorieGoal)} kcal per day`,
+      bar: "bg-lime",
+    },
+    {
+      label: "Step goal hit",
+      value: progress.stepDaysMet,
+      target: goals.stepDaysGoal,
+      detail: `${formatNumber(goals.stepGoal)} steps per day`,
+      bar: "bg-forest",
+    },
+    {
+      label: "Exercise days",
+      value: progress.exerciseDaysMet,
+      target: goals.exerciseDaysGoal,
+      detail: "Any exercise minutes count",
+      bar: "bg-coral",
+    },
+    {
+      label: "Weekly weigh-in",
+      value: progress.weighedIn ? 1 : 0,
+      target: 1,
+      detail: progress.weighedIn ? "Done for this week" : "Not logged yet",
+      bar: "bg-ink",
+    },
+  ];
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <div>
+          <p className="eyebrow">This week</p>
+          <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+            Your scorecard.
+          </h2>
+        </div>
+        <span className="inline-flex shrink-0 self-start rounded-full border border-ink/10 bg-paper px-3 py-1 text-[11px] font-extrabold">
+          {progress.goalsMet} of 4 goals hit
+        </span>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        {items.map((item) => (
+          <GoalBar key={item.label} {...item} />
+        ))}
+      </div>
+
+      <div className="mt-6 border-t border-ink/10 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            Monday to Sunday
+          </p>
+          <p className="text-[11px] font-bold text-muted">
+            {progress.checkinDays} of 7 check-ins
+          </p>
+        </div>
+        <div className="mt-3 grid grid-cols-7 gap-2">
+          {days.map((day) => (
+            <DayDot key={day.date} day={day} />
+          ))}
+        </div>
+        <p className="mt-2 text-[10px] font-semibold text-muted">
+          Coral dot = exercise · Green dot = step goal
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function GoalBar({
+  label,
+  value,
+  target,
+  detail,
+  bar,
+}: {
+  label: string;
+  value: number;
+  target: number;
+  detail: string;
+  bar: string;
+}) {
+  const percent =
+    target <= 0 ? 100 : Math.min(100, Math.round((value / target) * 100));
+  const labelValue = target <= 0 ? "Off" : `${value}/${target}`;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-extrabold">{label}</p>
+        <p className="number text-sm font-extrabold text-muted">{labelValue}</p>
+      </div>
+      <div
+        className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink/8"
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={target || 1}
+        aria-valuenow={Math.min(value, target || 1)}
+      >
+        <div
+          className={`h-full rounded-full ${bar}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="mt-1.5 text-[11px] font-semibold text-muted">{detail}</p>
+    </div>
+  );
+}
+
+function DayDot({ day }: { day: WeekDay }) {
+  const circleClass = day.checkedIn
+    ? "border-ink bg-ink text-lime"
+    : day.isToday
+      ? "border-ink bg-lime text-ink"
+      : day.isFuture
+        ? "border-ink/10 bg-transparent text-ink/25"
+        : "border-ink/15 bg-card text-ink/45";
+
+  return (
+    <div className="text-center">
+      <p
+        className={`text-[10px] font-extrabold uppercase ${
+          day.isToday ? "text-ink" : "text-muted"
+        }`}
+      >
+        {day.weekday}
+      </p>
+      <div
+        aria-label={`${day.weekday} ${day.day}: ${
+          day.checkedIn ? "checked in" : day.isFuture ? "upcoming" : "not checked in"
+        }`}
+        className={`number mx-auto mt-1.5 grid h-9 w-9 place-items-center rounded-full border-2 text-xs font-black ${circleClass}`}
+      >
+        {day.checkedIn ? "✓" : day.day}
+      </div>
+      <div className="mt-1.5 flex h-1.5 items-center justify-center gap-1">
+        {day.exercised && (
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-coral" />
+        )}
+        {day.stepsMet && (
+          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-forest" />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WeightCard({ data, onUpdate, onNotice }: FormProps) {
+  const [weight, setWeight] = useState(
+    data.weight ? String(data.weight.weightKg) : "",
+  );
+  const [busy, setBusy] = useState(false);
+  const logged = data.weight !== null;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = weight.trim().replace(",", ".");
+    if (value === "" || !Number.isFinite(Number(value))) {
+      onNotice({ kind: "error", text: "Enter your weight in kg." });
+      return;
+    }
+
+    setBusy(true);
+    const result = await postJson("/api/weight", {
+      date: data.date,
+      weightKg: Number(value),
+    });
+    setBusy(false);
+
+    if (!result.ok) {
+      onNotice({ kind: "error", text: result.error });
+      return;
+    }
+
+    onUpdate(result.data);
+    onNotice({
+      kind: "ok",
+      text: logged ? "Weekly weigh-in updated." : "Weekly weigh-in saved.",
+    });
+  }
+
+  return (
+    <section className="rounded-[1.5rem] border border-ink bg-ink p-5 text-paper shadow-[0_18px_40px_-30px_rgba(23,32,25,0.55)] sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-paper/60">
+            Weekly weigh-in
+          </p>
+          <h2 className="mt-1.5 text-2xl font-black tracking-[-0.04em] text-paper">
+            One number. Once a week.
+          </h2>
+        </div>
+        <span
+          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
+            logged
+              ? "bg-lime text-ink"
+              : "border border-paper/25 text-paper/70"
+          }`}
+        >
+          {logged ? "Logged" : "Not yet"}
+        </span>
+      </div>
+
+      <p className="mt-2 text-sm leading-relaxed text-paper/70">
+        Only you can see this number. It is never shown on the group board.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-5">
+        <label className="block">
+          <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-paper/60">
+            Weight (kg)
+          </span>
+          <input
+            type="number"
+            inputMode="decimal"
+            step="0.1"
+            min="25"
+            max="400"
+            value={weight}
+            onChange={(event) => setWeight(event.target.value)}
+            placeholder="82.4"
+            className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-paper/20 bg-paper/10 px-4 text-2xl font-black text-paper outline-none transition placeholder:text-paper/25 focus:border-lime focus:bg-paper/15"
+          />
+        </label>
+
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] font-semibold leading-snug text-paper/60">
+            {logged && data.weight
+              ? `Saved: ${data.weight.weightKg} kg on ${formatShortDate(data.weight.date)}.`
+              : "Counts toward your four weekly goals."}
+          </p>
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-11 shrink-0 rounded-full bg-lime px-5 text-sm font-extrabold text-ink transition hover:bg-paper disabled:cursor-wait disabled:opacity-60"
+          >
+            {busy ? "Saving..." : logged ? "Update weight" : "Log weight"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
+  const [calorieGoal, setCalorieGoal] = useState(
+    String(data.goals.calorieGoal),
+  );
+  const [calorieDaysGoal, setCalorieDaysGoal] = useState(
+    String(data.goals.calorieDaysGoal),
+  );
+  const [stepGoal, setStepGoal] = useState(String(data.goals.stepGoal));
+  const [stepDaysGoal, setStepDaysGoal] = useState(
+    String(data.goals.stepDaysGoal),
+  );
+  const [exerciseDaysGoal, setExerciseDaysGoal] = useState(
+    String(data.goals.exerciseDaysGoal),
+  );
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    const result = await postJson("/api/goals", {
+      date: data.date,
+      calorieGoal: Number(calorieGoal),
+      calorieDaysGoal: Number(calorieDaysGoal),
+      stepGoal: Number(stepGoal),
+      stepDaysGoal: Number(stepDaysGoal),
+      exerciseDaysGoal: Number(exerciseDaysGoal),
+    });
+    setBusy(false);
+
+    if (!result.ok) {
+      onNotice({ kind: "error", text: result.error });
+      return;
+    }
+
+    onUpdate(result.data);
+    onNotice({ kind: "ok", text: "Weekly goals saved." });
+  }
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <p className="eyebrow">Weekly goals</p>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Set the bar.</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">
+        A new week starts every Monday. Your goals copy forward automatically.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-5">
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Calories per day
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={800}
+              max={10000}
+              step={50}
+              required
+              value={calorieGoal}
+              onChange={(event) => setCalorieGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Days under budget
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={7}
+              step={1}
+              required
+              value={calorieDaysGoal}
+              onChange={(event) => setCalorieDaysGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Steps per day
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={500}
+              max={100000}
+              step={500}
+              required
+              value={stepGoal}
+              onChange={(event) => setStepGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Days hitting steps
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={7}
+              step={1}
+              required
+              value={stepDaysGoal}
+              onChange={(event) => setStepDaysGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+
+          <label className="col-span-2 block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Exercise days (0 to 7)
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={7}
+              step={1}
+              required
+              value={exerciseDaysGoal}
+              onChange={(event) => setExerciseDaysGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+        </div>
+
+        <p className="mt-3 text-[11px] font-semibold leading-relaxed text-muted">
+          The weekly weigh-in is always once a week. Set a day target to 0 to turn
+          that goal off.
+        </p>
+
+        <button
+          type="submit"
+          disabled={busy}
+          className="mt-4 h-12 w-full rounded-full border-2 border-ink bg-card text-sm font-extrabold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
+        >
+          {busy ? "Saving..." : "Save weekly goals"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+function GroupBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">The group</p>
+          <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+            Who showed up today?
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+            No calories or body weight here. Only check-ins, step goals, exercise
+            and streaks. Chat stays in WhatsApp.
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold text-lime sm:self-auto">
+          {inToday} of {data.memberCount} in today
+        </span>
+      </div>
+
+      <div className="mt-5 grid gap-x-8 md:grid-cols-2">
+        {data.members.map((member) => (
+          <div
+            key={member.id}
+            className={`flex items-center gap-3 border-b border-ink/8 py-3 ${
+              member.isMe ? "-mx-3 rounded-2xl border-transparent bg-lime/35 px-3" : ""
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-black ${
+                member.checkedInToday
+                  ? "bg-ink text-lime"
+                  : "border border-ink/10 bg-paper text-muted"
+              }`}
+            >
+              {initials(member.name)}
+            </span>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="truncate text-sm font-extrabold">{member.name}</p>
+                {member.isMe && (
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-lime">
+                    You
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold">
+                {member.checkedInToday ? (
+                  <>
+                    <span className="text-forest">Checked in</span>
+                    {member.stepsGoalMetToday && (
+                      <span className="rounded-full bg-forest/10 px-2 py-0.5 text-forest">
+                        Steps goal ✓
+                      </span>
+                    )}
+                    {member.exercisedToday && (
+                      <span className="rounded-full bg-coral/15 px-2 py-0.5 text-[#923922]">
+                        Exercise ✓
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-muted">Not yet today</span>
+                )}
+              </div>
+            </div>
+
+            <div className="shrink-0 text-right">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">
+                Check-in
+              </p>
+              <p className="number mt-0.5 text-xl font-black leading-none">
+                {member.checkinStreak}
+                <span className="ml-1 text-[10px] font-bold tracking-normal text-muted">
+                  {member.checkinStreak === 1 ? "day" : "days"}
+                </span>
+              </p>
+              <p className="mt-1 text-[10px] font-semibold text-muted">
+                Exercise: {member.exerciseStreak}{" "}
+                {member.exerciseStreak === 1 ? "day" : "days"}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function buildShareUrl(data: Dashboard): string {
+  const { progress, goals } = data;
+  const lines = [
+    `Show Up 2027 · ${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
+    `Check-ins: ${progress.checkinDays}/7 days`,
+    `Check-in streak: ${data.checkinStreak} days`,
+    `Exercise streak: ${data.exerciseStreak} days`,
+    `Under calorie budget: ${progress.calorieDaysMet}/${goals.calorieDaysGoal} days`,
+    `Step goal hit: ${progress.stepDaysMet}/${goals.stepDaysGoal} days`,
+    `Exercise days: ${progress.exerciseDaysMet}/${goals.exerciseDaysGoal} days`,
+    `Weigh-in: ${progress.weighedIn ? "done" : "not yet"}`,
+  ];
+  return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+}

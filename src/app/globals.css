@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4efe4;
+  --color-card: #fffdf8;
+  --color-ink: #172019;
+  --color-muted: #5b5e55;
+  --color-lime: #d8ff3e;
+  --color-forest: #234b33;
+  --color-coral: #ff7a5c;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  background: #f4efe4;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+.card {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background: var(--color-card);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 1px 0 rgba(23, 32, 25, 0.04),
+    0 18px 40px -30px rgba(23, 32, 25, 0.35);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.paper-grid {
+  background-image: radial-gradient(
+    rgba(244, 239, 228, 0.55) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}

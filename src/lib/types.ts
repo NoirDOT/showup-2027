@@ -70,4 +70,6 @@ export type Dashboard = {
   days: WeekDay[];
   members: Member[];
   memberCount: number;
+  streakFreezesUsed: number;
+  streakFreezesAllowed: number;
 };

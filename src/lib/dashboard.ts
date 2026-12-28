@@ -120,6 +120,13 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
   await ensureSchema();
   const weekStart = startOfWeek(date);
   const weekEnd = addDays(weekStart, 6);
+
+  const monthStart = `${date.slice(0, 7)}-01`;
+  const freezesUsedResult = await db.execute({
+    sql: `SELECT COUNT(*) AS c FROM streak_freezes WHERE user_id = ? AND date >= ?`,
+    args: [user.id, monthStart],
+  });
+  const freezesUsed = Number((freezesUsedResult.rows[0] as any)?.c ?? 0);
   const goals = await getEffectiveGoals(user.id, weekStart);
 
   const todayResult = await db.execute({
@@ -214,6 +221,18 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
 
   const streakRows = streakResult.rows as unknown as StreakRow[];
 
+  const freezesResult = await db.execute({
+    sql: `SELECT user_id, date FROM streak_freezes WHERE date >= ? AND date <= ?`,
+    args: [since, date],
+  });
+  const freezeDates = new Map<number, Set<string>>();
+  for (const row of freezesResult.rows) {
+    const userId = Number((row as any).user_id);
+    const set = freezeDates.get(userId) ?? new Set<string>();
+    set.add(String((row as any).date));
+    freezeDates.set(userId, set);
+  }
+
   const checkinDates = new Map<number, Set<string>>();
   const exerciseDates = new Map<number, Set<string>>();
 
@@ -228,6 +247,13 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
       exercises.add(row.date);
       exerciseDates.set(userId, exercises);
     }
+  }
+
+  // Apply streak freezes as check-in days.
+  for (const [userId, dates] of freezeDates) {
+    const set = checkinDates.get(userId) ?? new Set<string>();
+    for (const d of dates) set.add(d);
+    checkinDates.set(userId, set);
   }
 
   const usersResult = await db.execute("SELECT id, name FROM users ORDER BY name COLLATE NOCASE");
@@ -290,5 +316,7 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
     days,
     members,
     memberCount: users.length,
+    streakFreezesUsed: freezesUsed,
+    streakFreezesAllowed: 1,
   };
 }

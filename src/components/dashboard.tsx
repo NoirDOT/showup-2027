@@ -175,6 +175,8 @@ export function DashboardView({
           />
         </section>
 
+        <MilestoneBadges data={data} />
+
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
             <DailyCheckinForm
@@ -208,6 +210,8 @@ export function DashboardView({
         </div>
 
         <GroupBoard data={data} inToday={inToday} />
+
+        <StreakFreezeCard data={data} onUpdate={setData} onNotice={setNotice} />
 
         <Leaderboard data={data} />
 
@@ -950,6 +954,92 @@ function WeightTrendCard() {
       <p className="mt-2 text-[11px] font-semibold text-muted">
         {entries.length} entries · {min.toFixed(1)}–{max.toFixed(1)} kg
       </p>
+    </section>
+  );
+}
+
+function StreakFreezeCard({ data, onUpdate, onNotice }: { data: Dashboard; onUpdate: (data: Dashboard) => void; onNotice: (notice: Notice) => void }) {
+  const yesterday = new Date(`${data.date}T00:00:00Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const yesterdayStr = yesterday.toISOString().slice(0, 10);
+  const yesterdayEntry = data.days.find((d) => d.date === yesterdayStr);
+  const freezesAvailable = data.streakFreezesUsed < data.streakFreezesAllowed;
+
+  if (!yesterdayEntry || yesterdayEntry.checkedIn || !freezesAvailable) return null;
+
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function handleFreeze() {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/streak/freeze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: yesterdayStr }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setNotice(result.error || "Freeze failed.");
+      } else {
+        onUpdate(result);
+        setNotice("Yesterday’s check‑in counts as a streak day (freeze used).");
+      }
+    } catch {
+      setNotice("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-card p-4">
+      <p className="text-sm font-extrabold">Streak freeze</p>
+      <p className="mt-1 text-xs text-muted">
+        Check‑in yesterday to keep your streak. {data.streakFreezesUsed}/{data.streakFreezesAllowed} freezes used this month.
+      </p>
+      {freezesAvailable && (
+        <button
+          type="button"
+          onClick={handleFreeze}
+          disabled={busy}
+          className="mt-3 h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+        >
+          Freeze yesterday
+        </button>
+      )}
+      {notice && (
+        <p className="mt-2 text-xs font-bold text-muted">{notice}</p>
+      )}
+    </div>
+  );
+}
+
+function MilestoneBadges({ data }: { data: Dashboard }) {
+  const badges: string[] = [];
+  if (data.checkinStreak >= 7) badges.push("7‑day check‑in");
+  if (data.checkinStreak >= 30) badges.push("30‑day check‑in");
+  if (data.checkinStreak >= 100) badges.push("100‑day check‑in");
+  if (data.exerciseStreak >= 7) badges.push("7‑day exercise");
+  if (data.exerciseStreak >= 30) badges.push("30‑day exercise");
+  if (data.exerciseStreak >= 100) badges.push("100‑day exercise");
+
+  if (badges.length === 0) return null;
+
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Milestones</p>
+      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Badges earned.</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {badges.map((badge) => (
+          <span
+            key={badge}
+            className="rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-ink"
+          >
+            {badge}
+          </span>
+        ))}
+      </div>
     </section>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { formatNumber, initials, postJson } from "@/lib/client";
+import { formatNumber, initials, postJson, syncOfflineCheckins } from "@/lib/client";
 import { formatLongDate, formatShortDate } from "@/lib/date";
 import type { Dashboard, WeekDay } from "@/lib/types";
 import { Logo } from "./logo";
@@ -28,6 +28,23 @@ export function DashboardView({
   const [data, setData] = useState(initial);
   const [notice, setNotice] = useState<Notice>(null);
   const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    async function sync() {
+      const synced = await syncOfflineCheckins();
+      if (synced) {
+        try {
+          const response = await fetch(`/api/me?date=${data.date}`, { cache: "no-store" });
+          if (response.ok) setData(await response.json());
+        } catch {
+          // ignore
+        }
+      }
+    }
+    sync();
+    window.addEventListener("online", sync);
+    return () => window.removeEventListener("online", sync);
+  }, [data.date]);
 
   const inToday = data.members.filter((member) => member.checkedInToday).length;
   const firstName = data.user.name.split(" ")[0] || data.user.name;

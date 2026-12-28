@@ -125,7 +125,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                   localStorage.setItem("showup-theme", isDark ? "dark" : "light");
                 } catch {}
               }}
-              className="dark-toggle"
+              className="dark-toggle mt-1"
               aria-label="Toggle dark mode"
             >
               <span className="dark:hidden">☾</span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatNumber, initials, postJson } from "@/lib/client";
 import { formatLongDate, formatShortDate } from "@/lib/date";
 import type { Dashboard, WeekDay } from "@/lib/types";
@@ -217,7 +217,10 @@ export function DashboardView({
 
         <Leaderboard data={data} />
 
+        <WeeklyChallengeCard data={data} />
+
         <ToolsSection />
+        <ProfilePhotoCard />
         <PwaInstallPrompt />
 
         <p className="mt-8 text-center text-xs font-semibold text-muted">
@@ -1085,6 +1088,139 @@ function BroadcastBanner() {
     <div className="mt-4 rounded-2xl border border-ink/10 bg-lime/40 px-4 py-3 text-sm font-bold text-ink">
       {message}
     </div>
+  );
+}
+
+function ProfilePhotoCard() {
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    fetch("/api/photo", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => setPhoto(p?.photo ?? null))
+      .catch(() => setPhoto(null));
+  }, []);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    if (f.size > 200_000) {
+      setNotice("Image too large. Use a smaller photo.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = reader.result as string;
+      setBusy(true);
+      try {
+        const result = await fetch("/api/photo", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ photo: dataUrl }),
+        });
+        const payload = await result.json();
+        if (!result.ok) setNotice(payload.error || "Upload failed.");
+        else {
+          setPhoto(dataUrl);
+          setNotice("Photo saved.");
+        }
+      } catch {
+        setNotice("Could not reach the server.");
+      } finally {
+        setBusy(false);
+      }
+    };
+    reader.readAsDataURL(f);
+  };
+
+  const handleRemove = async () => {
+    setBusy(true);
+    try {
+      await fetch("/api/photo", { method: "DELETE" });
+      setPhoto(null);
+      setNotice("Photo removed.");
+    } catch {
+      setNotice("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-card p-4">
+      <p className="text-sm font-extrabold">Profile photo</p>
+      <p className="mt-1 text-xs text-muted">
+        Upload a square photo (max 200 KB). Only you can see it.
+      </p>
+      <div className="mt-3 flex items-center gap-3">
+        {photo ? (
+          <img src={photo} alt="Profile" className="h-16 w-16 rounded-full object-cover" />
+        ) : (
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-ink text-lime text-xs font-black">
+            ?
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={busy}
+            className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+          >
+            {busy ? "Saving..." : "Upload"}
+          </button>
+          <button
+            type="button"
+            onClick={handleRemove}
+            disabled={busy || !photo}
+            className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+          >
+            Remove
+          </button>
+        </div>
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+      {notice && <p className="mt-2 text-xs font-bold text-muted">{notice}</p>}
+    </div>
+  );
+}
+
+function WeeklyChallengeCard({ data }: { data: Dashboard }) {
+  const sorted = [...data.members]
+    .filter((m) => m.weeklySteps > 0)
+    .sort((a, b) => b.weeklySteps - a.weeklySteps)
+    .slice(0, 3);
+
+  if (sorted.length === 0) return null;
+
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Weekly challenge</p>
+      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Most steps this week</h2>
+      <div className="mt-4 space-y-2">
+        {sorted.map((m, i) => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between rounded-2xl border border-ink/10 bg-card px-4 py-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="number text-lg font-black text-muted">#{i + 1}</span>
+              <span className="text-sm font-extrabold">{m.name}</span>
+            </div>
+            <div className="text-right text-sm font-bold text-muted">{m.weeklySteps} steps</div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

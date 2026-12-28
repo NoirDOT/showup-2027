@@ -84,9 +84,13 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             <br />
             Together.
           </h1>
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-paper/75">
+                      <p className="mt-5 max-w-md text-[15px] leading-relaxed text-paper/75">
             Daily check-ins, steps, calories and one weigh-in a week. The squad
             chat stays on WhatsApp. This is where the week lives.
+          </p>
+          <p className="mt-4 max-w-md text-sm italic text-paper/60">
+            "Discipline is choosing between what you want now and what you want most."
+            — Abraham Lincoln
           </p>
         </div>
 

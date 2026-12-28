@@ -23,7 +23,7 @@ export function Logo({ light = false }: { light?: boolean }) {
             light ? "text-paper" : "text-ink"
           }`}
         >
-          SHOW UP
+          ONEDAY BETTER
         </span>
         <span
           className={`mt-1 block text-[9px] font-bold tracking-[0.3em] ${

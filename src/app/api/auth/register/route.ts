@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   const name = readName(body.name);
   const pin = readPin(body.pin);
   const inviteCode = readText(body.inviteCode, 1, 80);
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
 
   if (!name) return fail("Use a name with 2 to 30 letters or numbers.");
   if (!pin) return fail("Your PIN must be 4 to 8 digits.");
@@ -36,8 +37,8 @@ export async function POST(request: Request) {
 
   const pinHash = await bcrypt.hash(pin, 10);
   const insertResult = await db.execute({
-    sql: "INSERT INTO users (name, name_key, pin_hash) VALUES (?, ?, ?)",
-    args: [name, nameKey, pinHash],
+    sql: "INSERT INTO users (name, name_key, pin_hash, email) VALUES (?, ?, ?, ?)",
+    args: [name, nameKey, pinHash, email || null],
   });
 
   const user = { id: Number(insertResult.lastInsertRowid), name };

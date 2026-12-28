@@ -17,6 +17,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [inviteCode, setInviteCode] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"form" | "demo" | null>(null);
 
@@ -43,7 +44,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
     setError(null);
     setBusy("form");
     await signIn(
-      mode === "register" ? { name, pin, inviteCode } : { name, pin },
+      mode === "register" ? { name, pin, inviteCode, email } : { name, pin },
       `/api/auth/${mode}`,
     );
     setBusy(null);
@@ -149,19 +150,34 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             </label>
 
             {mode === "register" && (
-              <label className="block">
-                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-                  Invite code
-                </span>
-                <input
-                  value={inviteCode}
-                  onChange={(event) => setInviteCode(event.target.value)}
-                  required
-                  autoComplete="off"
-                  placeholder="Ask the group admin"
-                  className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
-                />
-              </label>
+              <>
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                    Invite code
+                  </span>
+                  <input
+                    value={inviteCode}
+                    onChange={(event) => setInviteCode(event.target.value)}
+                    required
+                    autoComplete="off"
+                    placeholder="Ask the group admin"
+                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                    Email (optional)
+                  </span>
+                  <input
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                  />
+                </label>
+              </>
             )}
 
             {error && (

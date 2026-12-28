@@ -51,6 +51,20 @@ export function DashboardView({
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Logo />
           <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const isDark = document.documentElement.classList.toggle("dark");
+                try {
+                  localStorage.setItem("showup-theme", isDark ? "dark" : "light");
+                } catch {}
+              }}
+              className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-sm transition hover:border-ink hover:bg-card"
+              aria-label="Toggle dark mode"
+            >
+              <span className="dark:hidden">☾</span>
+              <span className="hidden dark:inline">☀</span>
+            </button>
             <span className="hidden items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1.5 text-xs font-extrabold sm:inline-flex">
               <span
                 className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[9px] text-lime"
@@ -193,6 +207,10 @@ export function DashboardView({
         </div>
 
         <GroupBoard data={data} inToday={inToday} />
+
+        <Leaderboard data={data} />
+
+        <ToolsSection />
 
         <p className="mt-8 text-center text-xs font-semibold text-muted">
           Keep the chat in WhatsApp. Keep the numbers here.
@@ -882,10 +900,267 @@ function GroupBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
   );
 }
 
+function Leaderboard({ data }: { data: Dashboard }) {
+  const sorted = [...data.members].sort((a, b) => {
+    if (a.checkinStreak !== b.checkinStreak) return b.checkinStreak - a.checkinStreak;
+    if (a.exerciseStreak !== b.exerciseStreak) return b.exerciseStreak - a.exerciseStreak;
+    return a.name.localeCompare(b.name);
+  });
+
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Leaderboard</p>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+        Top streaks this week.
+      </h2>
+      <div className="mt-4 grid gap-2">
+        {sorted.slice(0, 5).map((m, i) => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between rounded-2xl border border-ink/10 bg-card px-4 py-3"
+          >
+            <div className="flex items-center gap-3">
+              <span className="number text-lg font-black text-muted">#{i + 1}</span>
+              <span className="text-sm font-extrabold">{m.name}</span>
+              {m.isMe && (
+                <span className="rounded-full bg-ink px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-lime">
+                  You
+                </span>
+              )}
+            </div>
+            <div className="text-right text-xs font-bold text-muted">
+              Check-in: {m.checkinStreak} · Exercise: {m.exerciseStreak}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function RemindersCard() {
+  const [status, setStatus] = useState<"idle" | "enabled" | "disabled" | "error">("idle");
+  const [busy, setBusy] = useState(false);
+
+  async function enable() {
+    setBusy(true);
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        setStatus("error");
+        setBusy(false);
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setStatus("disabled");
+        setBusy(false);
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const keyRes = await fetch("/api/push/key");
+      const { publicKey } = await keyRes.json();
+      const subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+      await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: subscription.toJSON() }),
+      });
+      setStatus("enabled");
+    } catch {
+      setStatus("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function disable() {
+    setBusy(true);
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = await reg?.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/push/subscribe", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        await sub.unsubscribe();
+      }
+      setStatus("disabled");
+    } catch {
+      setStatus("error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-card p-4">
+      <p className="text-sm font-extrabold">Daily reminder</p>
+      <p className="mt-1 text-xs text-muted">
+        Get a push notification on days you have not checked in.
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={enable}
+          disabled={busy || status === "enabled"}
+          className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+        >
+          {busy ? "Working..." : status === "enabled" ? "Enabled" : "Enable"}
+        </button>
+        {status === "enabled" && (
+          <button
+            type="button"
+            onClick={disable}
+            disabled={busy}
+            className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+          >
+            Disable
+          </button>
+        )}
+      </div>
+      {status === "error" && (
+        <p className="mt-2 text-xs font-bold text-[#8c2f1c]">
+          Could not enable reminders. Check browser permissions.
+        </p>
+      )}
+      {status === "disabled" && (
+        <p className="mt-2 text-xs font-bold text-muted">Reminders disabled.</p>
+      )}
+    </div>
+  );
+}
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+function WeeklySummaryCard() {
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function saveEmail() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await response.json();
+      if (!response.ok) setNotice(data.error || "Could not save email.");
+      else setNotice("Email saved.");
+    } catch {
+      setNotice("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendSummary() {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: new Date().toISOString().slice(0, 10) }),
+      });
+      const data = await response.json();
+      if (!response.ok) setNotice(data.error || "Could not send summary.");
+      else setNotice(`Summary sent to ${data.sentTo}.`);
+    } catch {
+      setNotice("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-card p-4">
+      <p className="text-sm font-extrabold">Weekly summary email</p>
+      <p className="mt-1 text-xs text-muted">
+        Send yourself a summary of your week by email.
+      </p>
+      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          className="h-9 flex-1 rounded-xl border-2 border-ink/10 bg-paper/60 px-3 text-xs font-bold outline-none focus:border-ink"
+        />
+        <button
+          type="button"
+          onClick={saveEmail}
+          disabled={busy}
+          className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+        >
+          Save email
+        </button>
+        <button
+          type="button"
+          onClick={sendSummary}
+          disabled={busy}
+          className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+        >
+          Send now
+        </button>
+      </div>
+      {notice && (
+        <p className="mt-2 text-xs font-bold text-muted">{notice}</p>
+      )}
+    </div>
+  );
+}
+
+function ToolsSection() {
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Tools</p>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">More.</h2>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <RemindersCard />
+        <WeeklySummaryCard />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <a
+          href="/api/export"
+          className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink bg-card px-5 text-xs font-extrabold text-ink transition hover:bg-ink hover:text-paper"
+        >
+          Export my data (CSV)
+        </a>
+        <a
+          href="/admin"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink/15 px-5 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card"
+        >
+          Admin view
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function buildShareUrl(data: Dashboard): string {
   const { progress, goals } = data;
   const lines = [
-    `Show Up 2027 · ${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
+    `ONEDAY BETTER 2027 · ${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
     `Check-ins: ${progress.checkinDays}/7 days`,
     `Check-in streak: ${data.checkinStreak} days`,
     `Exercise streak: ${data.exerciseStreak} days`,

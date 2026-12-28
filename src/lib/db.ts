@@ -27,7 +27,7 @@ if (process.env.NODE_ENV !== "production") {
 
 let schemaPromise: Promise<void> | null = globalForDatabase.showUpSchemaPromise ?? null;
 
-let seedPromise: Promise<void> | null = null;
+const seedPromise: Promise<void> | null = null;
 
 export function ensureSchema(): Promise<void> {
   if (!schemaPromise) {
@@ -37,9 +37,18 @@ export function ensureSchema(): Promise<void> {
       await db.execute(`CREATE TABLE IF NOT EXISTS daily_checkins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, date TEXT NOT NULL, calories INTEGER, steps INTEGER, exercise_minutes INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, date));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS weekly_goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, week_start TEXT NOT NULL, calorie_goal INTEGER NOT NULL, calorie_days_goal INTEGER NOT NULL, step_goal INTEGER NOT NULL, step_days_goal INTEGER NOT NULL, exercise_days_goal INTEGER NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, week_start));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS weight_checkins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, week_start TEXT NOT NULL, date TEXT NOT NULL, weight_kg REAL NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, week_start));`);
+      await db.execute(`CREATE TABLE IF NOT EXISTS push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
+      await db.execute(`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_checkins_user_date ON daily_checkins (user_id, date);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_checkins_date ON daily_checkins (date);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);`);
+
+      // Add email column (migration for older databases)
+      try {
+        await db.execute("ALTER TABLE users ADD COLUMN email TEXT");
+      } catch {
+        // Column already exists
+      }
 
       // Seed demo data after schema is ready
       await seedDemoData(db);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { formatNumber, initials, postJson } from "@/lib/client";
 import { formatLongDate, formatShortDate } from "@/lib/date";
 import type { Dashboard, WeekDay } from "@/lib/types";
@@ -211,6 +211,7 @@ export function DashboardView({
         <Leaderboard data={data} />
 
         <ToolsSection />
+        <PwaInstallPrompt />
 
         <p className="mt-8 text-center text-xs font-semibold text-muted">
           Keep the chat in WhatsApp. Keep the numbers here.
@@ -1124,6 +1125,43 @@ function WeeklySummaryCard() {
       {notice && (
         <p className="mt-2 text-xs font-bold text-muted">{notice}</p>
       )}
+    </div>
+  );
+}
+
+function PwaInstallPrompt() {
+  const [prompt, setPrompt] = useState<any>(null);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    function handler(event: any) {
+      event.preventDefault();
+      setPrompt(event);
+    }
+    window.addEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", () => setInstalled(true));
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  if (installed || !prompt) return null;
+
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-card p-4">
+      <p className="text-sm font-extrabold">Install app</p>
+      <p className="mt-1 text-xs text-muted">
+        Add ONEDAY BETTER 2027 to your home screen.
+      </p>
+      <button
+        type="button"
+        onClick={async () => {
+          prompt.prompt();
+          await prompt.userChoice;
+          setPrompt(null);
+        }}
+        className="mt-3 h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest"
+      >
+        Install
+      </button>
     </div>
   );
 }

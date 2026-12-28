@@ -1,0 +1,13 @@
+{
+  "name": "ONEDAY BETTER 2027",
+  "short_name": "ONEDAY",
+  "description": "Daily check-ins, weekly goals and streaks for a small fitness group.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#172019",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

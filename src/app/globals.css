@@ -1,17 +1,17 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-paper: #F5F5DC;
-  --color-card: #ffffff;
-  --color-ink: #2c3e50;
-  --color-muted: #6D8196;
-  --color-lime: #93C572;
-  --color-forest: #89CFF0;
-  --color-coral: #82C8E5;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --color-paper: #ffffff;
+  --color-card: #f5f5f5;
+  --color-ink: #1a1a1a;
+  --color-muted: #666666;
+  --color-lime: #457DF6;
+  --color-forest: #3b6de6;
+  --color-coral: #f87171;
+  --font-sans: "Playfair Display", ui-serif, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
@@ -21,13 +21,13 @@
 
 html.dark {
   color-scheme: dark;
-  --color-paper: #1a2634;
-  --color-card: #243447;
-  --color-ink: #e8edf2;
-  --color-muted: #8899a6;
-  --color-forest: #89CFF0;
-  --color-coral: #82C8E5;
-  --color-lime: #93C572;
+  --color-paper: #0f0f0f;
+  --color-card: #1e1e1e;
+  --color-ink: #e0e0e0;
+  --color-muted: #7a7a7a;
+  --color-lime: #457DF6;
+  --color-forest: #3b6de6;
+  --color-coral: #f87171;
   background: var(--color-paper);
 }
 
@@ -37,7 +37,7 @@ html.dark body {
 }
 
 html.dark .bg-ink .text-lime {
-  color: #1a2634;
+  color: #0f0f0f;
 }
 
 html.dark .card {
@@ -46,12 +46,12 @@ html.dark .card {
 }
 
 html.dark .bg-ink {
-  background-color: #93C572;
-  color: #1a2634;
+  background-color: var(--color-lime);
+  color: #0f0f0f;
 }
 
 html.dark .bg-lime {
-  color: #1a2634;
+  color: #0f0f0f;
 }
 
 html.dark .bg-paper {
@@ -59,20 +59,16 @@ html.dark .bg-paper {
 }
 
 html {
-  background: #F5F5DC;
-}
-
-html.dark .paper-grid {
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.05) 1px,
-    transparent 1px
-  );
+  background: #ffffff;
+  color: #1a1a1a;
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: #ffffff;
+  color: #1a1a1a;
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 button,
@@ -85,17 +81,17 @@ button {
 }
 
 ::selection {
-  background: var(--color-lime);
-  color: #2c3e50;
+  background: #457DF6;
+  color: #ffffff;
 }
 
 .card {
-  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
-  background: var(--color-card);
+  border: 1px solid #3f3f3f;
+  background: #f5f5f5;
   border-radius: 1.5rem;
   box-shadow:
-    0 1px 0 rgba(23, 32, 25, 0.04),
-    0 18px 40px -30px rgba(23, 32, 25, 0.35);
+    0 1px 0 rgba(0, 0, 0, 0.04),
+    0 18px 40px -30px rgba(0, 0, 0, 0.15);
 }
 
 .number {
@@ -105,10 +101,17 @@ button {
 
 .paper-grid {
   background-image: radial-gradient(
-    rgba(244, 239, 228, 0.55) 1px,
+    rgba(0, 0, 0, 0.04) 1px,
     transparent 1px
   );
   background-size: 20px 20px;
+}
+
+html.dark .paper-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px
+  );
 }
 
 .eyebrow {
@@ -116,7 +119,7 @@ button {
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-muted);
+  color: #666666;
 }
 
 .dark-toggle {
@@ -125,9 +128,9 @@ button {
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   border-radius: 1.5rem;
-  border: 1px solid var(--color-ink)/20;
-  background: var(--color-card);
-  color: var(--color-ink);
+  border: 1px solid #3f3f3f;
+  background: #f5f5f5;
+  color: #1a1a1a;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -135,11 +138,11 @@ button {
 }
 
 .dark-toggle:hover {
-  border-color: var(--color-ink);
-  background: var(--color-card);
+  border-color: #1a1a1a;
+  background: #f5f5f5;
 }
 
 .dark-toggle.active {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: #1a1a1a;
+  color: #ffffff;
 }

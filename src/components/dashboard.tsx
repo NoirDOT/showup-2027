@@ -415,7 +415,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
         <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-xs space-y-2">
             <p className="text-sm italic leading-relaxed text-muted">
-              "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Aristotle
+              "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Will Durant
             </p>
             <p className="text-sm leading-relaxed text-muted">
               Leave a field blank if you did not track it. Saving counts as your
@@ -486,7 +486,7 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
         </span>
       </div>
       <p className="mt-2 text-sm italic text-muted" style={{ marginBottom: 0 }}>
-        "It is not about perfect. It is about effort, and showing up."
+        "It is not about perfect. It is about effort, and showing up." — Jillian Michaels
       </p>
 
       <div className="mt-5 space-y-4">
@@ -1014,7 +1014,7 @@ function WeightTrendCard() {
         {entries.length} entries · {min.toFixed(1)}–{max.toFixed(1)} kg
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Progress, not perfection."
+        "Progress, not perfection." — Alcoholics Anonymous
       </p>
     </section>
   );
@@ -1287,7 +1287,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
         Top this week.
       </h2>
       <p className="mt-2 text-sm italic text-muted">
-        "Winners never quit."
+        "Winners never quit." — Vince Lombardi
       </p>
       <div className="mt-4 grid gap-2">
         {sorted.slice(0, 5).map((m, i) => (

@@ -23,6 +23,9 @@ export function AdminView() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [broadcastMessage, setBroadcastMessage] = useState("");
+  const [broadcastBusy, setBroadcastBusy] = useState(false);
+  const [broadcastNotice, setBroadcastNotice] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,6 +48,52 @@ export function AdminView() {
       setError("Could not reach the server.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleBroadcast() {
+    setBroadcastBusy(true);
+    setBroadcastNotice(null);
+    try {
+      const response = await fetch("/api/broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, message: broadcastMessage }),
+      });
+      const data = await response.json();
+      if (!response.ok) setBroadcastNotice(data.error || "Broadcast failed.");
+      else {
+        setBroadcastNotice(`Broadcast sent to ${data.sent} of ${data.total} subscribers.`);
+        setBroadcastMessage("");
+      }
+    } catch {
+      setBroadcastNotice("Could not reach the server.");
+    } finally {
+      setBroadcastBusy(false);
+    }
+  }
+
+  async function handleExport() {
+    try {
+      const response = await fetch("/api/admin/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        setBroadcastNotice(data.error || "Export failed.");
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "oneday-better-2027-group.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setBroadcastNotice("Could not reach the server.");
     }
   }
 
@@ -76,6 +125,40 @@ export function AdminView() {
         {error && (
           <p className="mt-4 text-sm font-bold text-[#8c2f1c]">{error}</p>
         )}
+
+        <div className="mt-6 rounded-2xl border border-ink/10 bg-card p-4">
+          <p className="text-sm font-extrabold">Send a group message</p>
+          <p className="mt-1 text-xs text-muted">
+            Sends a push notification and shows a banner in the app.
+          </p>
+          <textarea
+            value={broadcastMessage}
+            onChange={(e) => setBroadcastMessage(e.target.value)}
+            placeholder="Message to the group"
+            className="mt-3 h-20 w-full rounded-xl border-2 border-ink/10 bg-paper/60 px-3.5 text-sm font-bold outline-none focus:border-ink"
+          />
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleBroadcast}
+              disabled={broadcastBusy || !code}
+              className="h-10 rounded-full bg-ink px-5 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+            >
+              {broadcastBusy ? "Sending..." : "Send broadcast"}
+            </button>
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={!code}
+              className="h-10 rounded-full border-2 border-ink bg-card px-5 text-xs font-extrabold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
+            >
+              Export group data (CSV)
+            </button>
+          </div>
+          {broadcastNotice && (
+            <p className="mt-2 text-xs font-bold text-muted">{broadcastNotice}</p>
+          )}
+        </div>
 
         {result && (
           <div className="mt-6">

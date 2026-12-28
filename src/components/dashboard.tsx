@@ -110,6 +110,8 @@ export function DashboardView({
           </a>
         </div>
 
+        <BroadcastBanner />
+
         {notice && (
           <div
             role={notice.kind === "error" ? "alert" : "status"}
@@ -1062,6 +1064,27 @@ function MilestoneBadges({ data }: { data: Dashboard }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function BroadcastBanner() {
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/broadcast/latest", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p) => {
+        if (p?.broadcast?.message) setMessage(p.broadcast.message);
+      })
+      .catch(() => {});
+  }, []);
+
+  if (!message) return null;
+
+  return (
+    <div className="mt-4 rounded-2xl border border-ink/10 bg-lime/40 px-4 py-3 text-sm font-bold text-ink">
+      {message}
+    </div>
   );
 }
 

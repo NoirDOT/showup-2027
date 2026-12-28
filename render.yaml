@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: showup-2027
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: INVITE_CODE
+        value: SHOWUP2027
+      - key: SEED_DEMO
+        value: true
+      - key: DATABASE_PATH
+        value: ./data/showup.db
+    healthCheckPath: /

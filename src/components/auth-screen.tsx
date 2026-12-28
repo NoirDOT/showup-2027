@@ -113,6 +113,20 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             <span className="mt-1 rounded-full bg-lime px-3 py-1 text-[11px] font-black">
               2027
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                const isDark = document.documentElement.classList.toggle("dark");
+                try {
+                  localStorage.setItem("showup-theme", isDark ? "dark" : "light");
+                } catch {}
+              }}
+              className="mt-1 grid h-8 w-8 place-items-center rounded-full border border-ink/20 text-sm transition hover:border-ink hover:bg-card"
+              aria-label="Toggle dark mode"
+            >
+              <span className="dark:hidden">☾</span>
+              <span className="hidden dark:inline">☀</span>
+            </button>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {mode === "login"

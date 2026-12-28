@@ -76,7 +76,7 @@ export function DashboardView({
                   localStorage.setItem("showup-theme", isDark ? "dark" : "light");
                 } catch {}
               }}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/15 text-sm transition hover:border-ink hover:bg-card"
+              className="grid h-9 w-9 place-items-center rounded-full border border-ink/30 text-sm transition hover:border-ink hover:bg-card"
               aria-label="Toggle dark mode"
             >
               <span className="dark:hidden">☾</span>
@@ -113,7 +113,7 @@ export function DashboardView({
               Today, {firstName}.
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-              One check-in. Three numbers. That is enough to keep the week moving.
+              "Success is the sum of small efforts, repeated day in and day out." — Robert Collier
             </p>
           </div>
           <a
@@ -240,9 +240,7 @@ export function DashboardView({
         <ProfilePhotoCard />
         <PwaInstallPrompt />
 
-        <p className="mt-8 text-center text-xs font-semibold text-muted">
-          "Success is the sum of small efforts, repeated day in and day out." — Robert Collier
-        </p>
+
       </main>
     </div>
   );

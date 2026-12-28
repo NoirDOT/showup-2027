@@ -486,7 +486,7 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
         </span>
       </div>
       <p className="mt-2 text-sm italic text-muted" style={{ marginBottom: 0 }}>
-        "It is not about perfect. It is about effort, and showing up." — Unknown
+        "It is not about perfect. It is about effort, and showing up."
       </p>
 
       <div className="mt-5 space-y-4">
@@ -656,7 +656,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
         Only you can see this number. It is never shown on the squad board.
       </p>
       <p className="mt-2 text-sm italic text-paper/60">
-        "The scale is a tool, not a judge." — Unknown
+        "The scale is a tool, not a judge."
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5">
@@ -746,7 +746,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
         A new week starts every Monday. Your goals copy forward automatically.
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Set the bar. Then raise it." — Unknown
+        "Set the bar. Then raise it."
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5">
@@ -885,7 +885,7 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
             and streaks.
           </p>
           <p className="mt-2 text-sm italic text-muted">
-            "Together we rise." — Unknown
+            "Together we rise."
           </p>
         </div>
         <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-lime sm:self-auto">
@@ -1014,7 +1014,7 @@ function WeightTrendCard() {
         {entries.length} entries · {min.toFixed(1)}–{max.toFixed(1)} kg
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Progress, not perfection." — Unknown
+        "Progress, not perfection."
       </p>
     </section>
   );
@@ -1061,7 +1061,7 @@ function StreakFreezeCard({ data, onUpdate, onNotice }: { data: Dashboard; onUpd
         Check‑in yesterday to keep your streak. {data.streakFreezesUsed}/{data.streakFreezesAllowed} freezes used this month.
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Consistency is the key to success." — Unknown
+        "Consistency is the key to success."
       </p>
       {freezesAvailable && (
         <button
@@ -1096,7 +1096,7 @@ function MilestoneBadges({ data }: { data: Dashboard }) {
       <p className="eyebrow">Milestones</p>
       <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Badges earned.</h2>
       <p className="mt-2 text-sm italic text-muted">
-        "Milestones are proof of persistence." — Unknown
+        "Milestones are proof of persistence."
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {badges.map((badge) => (
@@ -1198,7 +1198,7 @@ function ProfilePhotoCard() {
         Upload a square photo (max 200 KB). Only you can see it.
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Your identity, your journey." — Unknown
+        "Your identity, your journey."
       </p>
       <div className="mt-3 flex items-center gap-3">
         {photo ? (
@@ -1252,7 +1252,7 @@ function WeeklyChallengeCard({ data }: { data: Dashboard }) {
       <p className="eyebrow">Weekly challenge</p>
       <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Most steps this week</h2>
       <p className="mt-2 text-sm italic text-muted">
-        "Keep stepping forward." — Unknown
+        "Keep stepping forward."
       </p>
       <div className="mt-4 space-y-2">
         {sorted.map((m, i) => (
@@ -1287,7 +1287,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
         Top this week.
       </h2>
       <p className="mt-2 text-sm italic text-muted">
-        "Winners never quit." — Unknown
+        "Winners never quit."
       </p>
       <div className="mt-4 grid gap-2">
         {sorted.slice(0, 5).map((m, i) => (
@@ -1381,7 +1381,7 @@ function RemindersCard() {
         Get a push notification on days you have not checked in.
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Never miss a day." — Unknown
+        "Never miss a day."
       </p>
       <div className="mt-3 flex gap-2">
         <button
@@ -1476,7 +1476,7 @@ function WeeklySummaryCard() {
         Send yourself a summary of your week by email.
       </p>
       <p className="mt-2 text-sm italic text-muted">
-        "Reflect, then improve." — Unknown
+        "Reflect, then improve."
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
@@ -1561,7 +1561,7 @@ function ToolsSection() {
       <p className="eyebrow">Tools</p>
       <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">More.</h2>
       <p className="mt-2 text-sm italic text-muted">
-        "Use every tool at your disposal." — Unknown
+        "Use every tool at your disposal."
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <RemindersCard />

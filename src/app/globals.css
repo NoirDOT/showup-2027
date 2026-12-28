@@ -1,16 +1,17 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-paper: #f4efe4;
-  --color-card: #fffdf8;
-  --color-ink: #172019;
-  --color-muted: #5b5e55;
-  --color-lime: #d8ff3e;
-  --color-forest: #234b33;
-  --color-coral: #ff7a5c;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-paper: #fafafa;
+  --color-card: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #666666;
+  --color-lime: #38bdf8;
+  --color-forest: #059669;
+  --color-coral: #f87171;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 
@@ -20,13 +21,13 @@
 
 html.dark {
   color-scheme: dark;
-  --color-paper: #0a0a0a;
-  --color-card: #111111;
-  --color-ink: #e8e8e8;
-  --color-muted: #8a8a8a;
-  --color-forest: #35d39a;
-  --color-coral: #d99a4e;
-  --color-lime: #1eb87f;
+  --color-paper: #121212;
+  --color-card: #1f1f1f;
+  --color-ink: #e0e0e0;
+  --color-muted: #737373;
+  --color-forest: #047857;
+  --color-coral: #fc8181;
+  --color-lime: #67e8f9;
   background: var(--color-paper);
 }
 
@@ -36,7 +37,7 @@ html.dark body {
 }
 
 html.dark .bg-ink .text-lime {
-  color: #0a0a0a;
+  color: #121212;
 }
 
 html.dark .card {
@@ -45,12 +46,12 @@ html.dark .card {
 }
 
 html.dark .bg-ink {
-  background-color: #1eb87f;
-  color: #0a0a0a;
+  background-color: #67e8f9;
+  color: #121212;
 }
 
 html.dark .bg-lime {
-  color: #0a0a0a;
+  color: #121212;
 }
 
 html.dark .bg-paper {
@@ -58,7 +59,7 @@ html.dark .bg-paper {
 }
 
 html {
-  background: #f4efe4;
+  background: #fafafa;
 }
 
 html.dark .paper-grid {
@@ -85,7 +86,7 @@ button {
 
 ::selection {
   background: var(--color-lime);
-  color: #0a0a0a;
+  color: #121212;
 }
 
 .card {

@@ -1508,6 +1508,14 @@ function PwaInstallPrompt() {
 }
 
 function ToolsSection() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    try {
+      setIsAdmin(localStorage.getItem("oneday_admin_ok") === "1");
+    } catch {
+      setIsAdmin(false);
+    }
+  }, []);
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <p className="eyebrow">Tools</p>
@@ -1523,14 +1531,16 @@ function ToolsSection() {
         >
           Export my data (CSV)
         </a>
-        <a
-          href="/admin"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink/15 px-5 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card"
-        >
-          Admin view
-        </a>
+        {isAdmin && (
+          <a
+            href="/admin"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink/15 px-5 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card"
+          >
+            Admin view
+          </a>
+        )}
       </div>
     </section>
   );

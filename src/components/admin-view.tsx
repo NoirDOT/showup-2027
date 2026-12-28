@@ -41,8 +41,18 @@ export function AdminView() {
       if (!response.ok) {
         setError(data.error || "Something went wrong.");
         setResult(null);
+        try {
+          localStorage.removeItem("oneday_admin_ok");
+        } catch {
+          // ignore
+        }
       } else {
         setResult(data as Result);
+        try {
+          localStorage.setItem("oneday_admin_ok", "1");
+        } catch {
+          // ignore
+        }
       }
     } catch {
       setError("Could not reach the server.");
@@ -61,10 +71,21 @@ export function AdminView() {
         body: JSON.stringify({ code, message: broadcastMessage }),
       });
       const data = await response.json();
-      if (!response.ok) setBroadcastNotice(data.error || "Broadcast failed.");
-      else {
+      if (!response.ok) {
+        setBroadcastNotice(data.error || "Broadcast failed.");
+        try {
+          localStorage.removeItem("oneday_admin_ok");
+        } catch {
+          // ignore
+        }
+      } else {
         setBroadcastNotice(`Broadcast sent to ${data.sent} of ${data.total} subscribers.`);
         setBroadcastMessage("");
+        try {
+          localStorage.setItem("oneday_admin_ok", "1");
+        } catch {
+          // ignore
+        }
       }
     } catch {
       setBroadcastNotice("Could not reach the server.");

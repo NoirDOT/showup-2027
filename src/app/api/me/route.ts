@@ -9,5 +9,5 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const date = resolveClientDate(url.searchParams.get("date"));
-  return Response.json(getDashboard(user, date));
+  return Response.json(await getDashboard(user, date));
 }

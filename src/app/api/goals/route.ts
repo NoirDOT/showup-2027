@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/dashboard";
-import { db } from "@/lib/db";
+import { db, ensureSchema } from "@/lib/db";
 import { isDateString, isNearToday, startOfWeek } from "@/lib/date";
 import { fail, readBody } from "@/lib/http";
 import { readInt } from "@/lib/validation";
@@ -32,8 +32,9 @@ export async function POST(request: Request) {
   }
 
   const weekStart = startOfWeek(date);
-  db.prepare(
-    `INSERT INTO weekly_goals
+  await ensureSchema();
+  await db.execute({
+    sql: `INSERT INTO weekly_goals
        (user_id, week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id, week_start) DO UPDATE SET
@@ -43,16 +44,17 @@ export async function POST(request: Request) {
        step_days_goal = excluded.step_days_goal,
        exercise_days_goal = excluded.exercise_days_goal,
        updated_at = excluded.updated_at`,
-  ).run(
-    user.id,
-    weekStart,
-    calorieGoal,
-    calorieDaysGoal,
-    stepGoal,
-    stepDaysGoal,
-    exerciseDaysGoal,
-    new Date().toISOString(),
-  );
+    args: [
+      user.id,
+      weekStart,
+      calorieGoal,
+      calorieDaysGoal,
+      stepGoal,
+      stepDaysGoal,
+      exerciseDaysGoal,
+      new Date().toISOString(),
+    ],
+  });
 
-  return Response.json(getDashboard(user, date));
+  return Response.json(await getDashboard(user, date));
 }

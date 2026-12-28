@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { db } from "./db";
+import { db, ensureSchema } from "./db";
 import type { SessionUser } from "./types";
 
 const COOKIE_NAME = "showup_session";
@@ -33,10 +33,11 @@ export async function createSession(userId: number): Promise<void> {
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
 
-  db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(new Date().toISOString());
-  db.prepare(
-    "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)",
-  ).run(hashToken(token), userId, expires.toISOString());
+  await ensureSchema();
+  await db.batch([
+    { sql: "DELETE FROM sessions WHERE expires_at <= ?", args: [new Date().toISOString()] },
+    { sql: "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", args: [hashToken(token), userId, expires.toISOString()] },
+  ]);
 
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
@@ -53,29 +54,31 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const row = db
-    .prepare(
-      `SELECT u.id, u.name, s.expires_at
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ?`,
-    )
-    .get(hashToken(token)) as SessionRow | undefined;
+  await ensureSchema();
+  const result = await db.execute({
+    sql: `SELECT u.id, u.name, s.expires_at
+           FROM sessions s
+           JOIN users u ON u.id = s.user_id
+           WHERE s.token_hash = ?`,
+    args: [hashToken(token)],
+  });
 
+  const row = result.rows[0] as unknown as SessionRow | undefined;
   if (!row) return null;
   if (Date.parse(row.expires_at) <= Date.now()) {
-    db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+    await db.execute({ sql: "DELETE FROM sessions WHERE token_hash = ?", args: [hashToken(token)] });
     return null;
   }
 
-  return { id: row.id, name: row.name };
+  return { id: Number(row.id), name: String(row.name) };
 }
 
 export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (token) {
-    db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+    await ensureSchema();
+    await db.execute({ sql: "DELETE FROM sessions WHERE token_hash = ?", args: [hashToken(token)] });
   }
   cookieStore.delete(COOKIE_NAME);
 }

@@ -6,7 +6,7 @@ import {
   recordLoginFailure,
 } from "@/lib/auth";
 import { getDashboard } from "@/lib/dashboard";
-import { db } from "@/lib/db";
+import { db, ensureSchema } from "@/lib/db";
 import { resolveClientDate } from "@/lib/date";
 import { fail, readBody } from "@/lib/http";
 import { readName, readPin } from "@/lib/validation";
@@ -30,18 +30,22 @@ export async function POST(request: Request) {
     return fail("Too many wrong PINs. Try again in a few minutes.", 429);
   }
 
-  const row = db
-    .prepare("SELECT id, name, pin_hash FROM users WHERE name_key = ?")
-    .get(nameKey) as LoginRow | undefined;
+  await ensureSchema();
+  const rowResult = await db.execute({
+    sql: "SELECT id, name, pin_hash FROM users WHERE name_key = ?",
+    args: [nameKey],
+  });
 
-  const pinMatches = row ? await bcrypt.compare(pin, row.pin_hash) : false;
+  const row = rowResult.rows[0] as unknown as LoginRow | undefined;
+
+  const pinMatches = row ? await bcrypt.compare(pin, String(row.pin_hash)) : false;
   if (!row || !pinMatches) {
     recordLoginFailure(nameKey);
     return fail("Name or PIN is not correct.", 401);
   }
 
   clearLoginFailures(nameKey);
-  const user = { id: row.id, name: row.name };
+  const user = { id: Number(row.id), name: String(row.name) };
   await createSession(user.id);
-  return Response.json(getDashboard(user, resolveClientDate(body.date)));
+  return Response.json(await getDashboard(user, resolveClientDate(body.date)));
 }

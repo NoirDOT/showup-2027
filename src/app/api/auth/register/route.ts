@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createSession } from "@/lib/auth";
 import { getDashboard } from "@/lib/dashboard";
-import { db } from "@/lib/db";
+import { db, ensureSchema } from "@/lib/db";
 import { resolveClientDate } from "@/lib/date";
 import { fail, readBody } from "@/lib/http";
 import { readName, readPin, readText } from "@/lib/validation";
@@ -24,17 +24,23 @@ export async function POST(request: Request) {
   }
 
   const nameKey = name.toLowerCase();
-  const existing = db.prepare("SELECT id FROM users WHERE name_key = ?").get(nameKey);
-  if (existing) {
+  await ensureSchema();
+  const existingResult = await db.execute({
+    sql: "SELECT id FROM users WHERE name_key = ?",
+    args: [nameKey],
+  });
+
+  if (existingResult.rows.length > 0) {
     return fail("That name is already in use. Add a last name or an initial.", 409);
   }
 
   const pinHash = await bcrypt.hash(pin, 10);
-  const result = db
-    .prepare("INSERT INTO users (name, name_key, pin_hash) VALUES (?, ?, ?)")
-    .run(name, nameKey, pinHash);
+  const insertResult = await db.execute({
+    sql: "INSERT INTO users (name, name_key, pin_hash) VALUES (?, ?, ?)",
+    args: [name, nameKey, pinHash],
+  });
 
-  const user = { id: Number(result.lastInsertRowid), name };
+  const user = { id: Number(insertResult.lastInsertRowid), name };
   await createSession(user.id);
   return Response.json(getDashboard(user, resolveClientDate(body.date)));
 }

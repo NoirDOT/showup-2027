@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { db, ensureSchema } from "./db";
 import { addDays, startOfWeek } from "./date";
 import type {
   DailyEntry,
@@ -77,27 +77,28 @@ function mapGoals(row: GoalRow, weekStart: string): Goals {
   };
 }
 
-function getEffectiveGoals(userId: number, weekStart: string): Goals {
-  const current = db
-    .prepare(
-      `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
-       FROM weekly_goals
-       WHERE user_id = ? AND week_start = ?`,
-    )
-    .get(userId, weekStart) as GoalRow | undefined;
+async function getEffectiveGoals(userId: number, weekStart: string): Promise<Goals> {
+  await ensureSchema();
+  const currentResult = await db.execute({
+    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
+           FROM weekly_goals
+           WHERE user_id = ? AND week_start = ?`,
+    args: [userId, weekStart],
+  });
 
+  const current = currentResult.rows[0] as unknown as GoalRow | undefined;
   if (current) return mapGoals(current, weekStart);
 
-  const previous = db
-    .prepare(
-      `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
-       FROM weekly_goals
-       WHERE user_id = ? AND week_start < ?
-       ORDER BY week_start DESC
-       LIMIT 1`,
-    )
-    .get(userId, weekStart) as GoalRow | undefined;
+  const previousResult = await db.execute({
+    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
+           FROM weekly_goals
+           WHERE user_id = ? AND week_start < ?
+           ORDER BY week_start DESC
+           LIMIT 1`,
+    args: [userId, weekStart],
+  });
 
+  const previous = previousResult.rows[0] as unknown as GoalRow | undefined;
   if (previous) return mapGoals(previous, weekStart);
 
   return { weekStart, ...DEFAULT_GOALS };
@@ -115,19 +116,20 @@ function streakLength(dates: Set<string>, today: string): number {
   return count;
 }
 
-export function getDashboard(user: SessionUser, date: string): Dashboard {
+export async function getDashboard(user: SessionUser, date: string): Promise<Dashboard> {
+  await ensureSchema();
   const weekStart = startOfWeek(date);
   const weekEnd = addDays(weekStart, 6);
-  const goals = getEffectiveGoals(user.id, weekStart);
+  const goals = await getEffectiveGoals(user.id, weekStart);
 
-  const todayRow = db
-    .prepare(
-      `SELECT date, calories, steps, exercise_minutes, updated_at
-       FROM daily_checkins
-       WHERE user_id = ? AND date = ?`,
-    )
-    .get(user.id, date) as DailyRow | undefined;
+  const todayResult = await db.execute({
+    sql: `SELECT date, calories, steps, exercise_minutes, updated_at
+           FROM daily_checkins
+           WHERE user_id = ? AND date = ?`,
+    args: [user.id, date],
+  });
 
+  const todayRow = todayResult.rows[0] as unknown as DailyRow | undefined;
   const today: DailyEntry | null = todayRow
     ? {
         date: todayRow.date,
@@ -138,23 +140,24 @@ export function getDashboard(user: SessionUser, date: string): Dashboard {
       }
     : null;
 
-  const weekRows = db
-    .prepare(
-      `SELECT date, calories, steps, exercise_minutes
-       FROM daily_checkins
-       WHERE user_id = ? AND date >= ? AND date <= ?`,
-    )
-    .all(user.id, weekStart, weekEnd) as WeekRow[];
+  const weekResult = await db.execute({
+    sql: `SELECT date, calories, steps, exercise_minutes
+           FROM daily_checkins
+           WHERE user_id = ? AND date >= ? AND date <= ?`,
+    args: [user.id, weekStart, weekEnd],
+  });
+
+  const weekRows = weekResult.rows as unknown as WeekRow[];
   const weekEntries = new Map(weekRows.map((row) => [row.date, row]));
 
-  const weightRow = db
-    .prepare(
-      `SELECT weight_kg, date
-       FROM weight_checkins
-       WHERE user_id = ? AND week_start = ?`,
-    )
-    .get(user.id, weekStart) as WeightRow | undefined;
+  const weightResult = await db.execute({
+    sql: `SELECT weight_kg, date
+           FROM weight_checkins
+           WHERE user_id = ? AND week_start = ?`,
+    args: [user.id, weekStart],
+  });
 
+  const weightRow = weightResult.rows[0] as unknown as WeightRow | undefined;
   const weight = weightRow
     ? { weightKg: weightRow.weight_kg, date: weightRow.date }
     : null;
@@ -202,59 +205,63 @@ export function getDashboard(user: SessionUser, date: string): Dashboard {
   });
 
   const since = addDays(date, -730);
-  const streakRows = db
-    .prepare(
-      `SELECT user_id, date, exercise_minutes
-       FROM daily_checkins
-       WHERE date >= ? AND date <= ?`,
-    )
-    .all(since, date) as StreakRow[];
+  const streakResult = await db.execute({
+    sql: `SELECT user_id, date, exercise_minutes
+           FROM daily_checkins
+           WHERE date >= ? AND date <= ?`,
+    args: [since, date],
+  });
+
+  const streakRows = streakResult.rows as unknown as StreakRow[];
 
   const checkinDates = new Map<number, Set<string>>();
   const exerciseDates = new Map<number, Set<string>>();
 
   for (const row of streakRows) {
-    const checkins = checkinDates.get(row.user_id) ?? new Set<string>();
+    const userId = Number(row.user_id);
+    const checkins = checkinDates.get(userId) ?? new Set<string>();
     checkins.add(row.date);
-    checkinDates.set(row.user_id, checkins);
+    checkinDates.set(userId, checkins);
 
     if ((row.exercise_minutes ?? 0) > 0) {
-      const exercises = exerciseDates.get(row.user_id) ?? new Set<string>();
+      const exercises = exerciseDates.get(userId) ?? new Set<string>();
       exercises.add(row.date);
-      exerciseDates.set(row.user_id, exercises);
+      exerciseDates.set(userId, exercises);
     }
   }
 
-  const users = db
-    .prepare("SELECT id, name FROM users ORDER BY name COLLATE NOCASE")
-    .all() as UserRow[];
+  const usersResult = await db.execute("SELECT id, name FROM users ORDER BY name COLLATE NOCASE");
+  const users = usersResult.rows as unknown as UserRow[];
 
-  const todayRows = db
-    .prepare(
-      `SELECT user_id, steps, exercise_minutes
-       FROM daily_checkins
-       WHERE date = ?`,
-    )
-    .all(date) as TodayRow[];
-  const todayByUser = new Map(todayRows.map((row) => [row.user_id, row]));
+  const todayResultAll = await db.execute({
+    sql: `SELECT user_id, steps, exercise_minutes
+           FROM daily_checkins
+           WHERE date = ?`,
+    args: [date],
+  });
 
-  const members: Member[] = users.map((member) => {
-    const todayEntry = todayByUser.get(member.id);
-    const memberGoals = getEffectiveGoals(member.id, weekStart);
-    return {
-      id: member.id,
-      name: member.name,
-      isMe: member.id === user.id,
+  const todayRows = todayResultAll.rows as unknown as TodayRow[];
+  const todayByUser = new Map(todayRows.map((row) => [Number(row.user_id), row]));
+
+  const members: Member[] = [];
+  for (const member of users) {
+    const memberId = Number(member.id);
+    const todayEntry = todayByUser.get(memberId);
+    const memberGoals = await getEffectiveGoals(memberId, weekStart);
+    members.push({
+      id: memberId,
+      name: String(member.name),
+      isMe: memberId === user.id,
       checkedInToday: Boolean(todayEntry),
       stepsGoalMetToday:
         todayEntry?.steps !== null &&
         todayEntry?.steps !== undefined &&
         todayEntry.steps >= memberGoals.stepGoal,
       exercisedToday: (todayEntry?.exercise_minutes ?? 0) > 0,
-      checkinStreak: streakLength(checkinDates.get(member.id) ?? new Set(), date),
-      exerciseStreak: streakLength(exerciseDates.get(member.id) ?? new Set(), date),
-    };
-  });
+      checkinStreak: streakLength(checkinDates.get(memberId) ?? new Set(), date),
+      exerciseStreak: streakLength(exerciseDates.get(memberId) ?? new Set(), date),
+    });
+  }
 
   members.sort((a, b) => {
     if (a.checkedInToday !== b.checkedInToday) return a.checkedInToday ? -1 : 1;

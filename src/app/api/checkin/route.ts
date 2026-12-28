@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/dashboard";
-import { db } from "@/lib/db";
+import { db, ensureSchema } from "@/lib/db";
 import { isDateString, isNearToday } from "@/lib/date";
 import { fail, readBody } from "@/lib/http";
 import { readOptionalInt } from "@/lib/validation";
@@ -26,8 +26,9 @@ export async function POST(request: Request) {
   const exercise = readOptionalInt(body.exerciseMinutes, 0, 1_440, "Exercise minutes");
   if (!exercise.ok) return fail(exercise.error);
 
-  db.prepare(
-    `INSERT INTO daily_checkins
+  await ensureSchema();
+  await db.execute({
+    sql: `INSERT INTO daily_checkins
        (user_id, date, calories, steps, exercise_minutes, updated_at)
      VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id, date) DO UPDATE SET
@@ -35,14 +36,15 @@ export async function POST(request: Request) {
        steps = excluded.steps,
        exercise_minutes = excluded.exercise_minutes,
        updated_at = excluded.updated_at`,
-  ).run(
-    user.id,
-    date,
-    calories.value,
-    steps.value,
-    exercise.value,
-    new Date().toISOString(),
-  );
+    args: [
+      user.id,
+      date,
+      calories.value,
+      steps.value,
+      exercise.value,
+      new Date().toISOString(),
+    ],
+  });
 
-  return Response.json(getDashboard(user, date));
+  return Response.json(await getDashboard(user, date));
 }

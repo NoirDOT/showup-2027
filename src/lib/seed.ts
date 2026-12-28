@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Client } from "@libsql/client";
 import bcrypt from "bcryptjs";
 import { addDays, serverToday, startOfWeek } from "./date";
 
@@ -96,50 +96,51 @@ const PROFILES: DemoProfile[] = [
 const TODAY_CALORIE_DELTAS = [-180, 120, -90, 200, -150, 80, -30, 160];
 const TODAY_STEP_DELTAS = [1200, 600, 1500, -900, 400, 1900, -500, 800];
 
-export function seedDemoData(db: Database.Database): void {
+export async function seedDemoData(db: Client): Promise<void> {
   if (process.env.SEED_DEMO === "false") return;
-  const existing = db.prepare("SELECT COUNT(*) AS count FROM users").get() as { count: number };
-  if (existing.count > 0) return;
+
+  const existingResult = await db.execute("SELECT COUNT(*) AS count FROM users");
+  const existing = existingResult.rows[0] as unknown as { count: number };
+  if (Number(existing.count) > 0) return;
 
   const today = serverToday();
   const demoPinHash = bcrypt.hashSync("1234", 10);
 
-  const insertUser = db.prepare(
-    "INSERT INTO users (name, name_key, pin_hash) VALUES (?, ?, ?)",
-  );
-  const insertGoal = db.prepare(`
-    INSERT INTO weekly_goals
-      (user_id, week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertCheckin = db.prepare(`
-    INSERT INTO daily_checkins (user_id, date, calories, steps, exercise_minutes, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  const insertWeight = db.prepare(`
-    INSERT INTO weight_checkins (user_id, week_start, date, weight_kg)
-    VALUES (?, ?, ?, ?)
-  `);
+  const tx = await db.transaction();
+  try {
+    for (let i = 0; i < PROFILES.length; i++) {
+      const profile = PROFILES[i];
+      const insertUserResult = await tx.execute({
+        sql: "INSERT INTO users (name, name_key, pin_hash) VALUES (?, ?, ?)",
+        args: [profile.name, profile.name.toLowerCase(), demoPinHash],
+      });
 
-  const seed = db.transaction(() => {
-    PROFILES.forEach((profile, index) => {
-      const userId = Number(insertUser.run(profile.name, profile.name.toLowerCase(), demoPinHash).lastInsertRowid);
+      const userId = Number(insertUserResult.lastInsertRowid);
 
       for (let weeksAgo = 0; weeksAgo <= 4; weeksAgo += 1) {
         const week = startOfWeek(addDays(today, -7 * weeksAgo));
-        insertGoal.run(
-          userId,
-          week,
-          profile.goal.calorieGoal,
-          profile.goal.calorieDaysGoal,
-          profile.goal.stepGoal,
-          profile.goal.stepDaysGoal,
-          profile.goal.exerciseDaysGoal,
-        );
+        await tx.execute({
+          sql: `INSERT INTO weekly_goals
+            (user_id, week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          args: [
+            userId,
+            week,
+            profile.goal.calorieGoal,
+            profile.goal.calorieDaysGoal,
+            profile.goal.stepGoal,
+            profile.goal.stepDaysGoal,
+            profile.goal.exerciseDaysGoal,
+          ],
+        });
 
         if (weeksAgo === 0 && !profile.weighedIn) continue;
-        const weight = Math.round((74 + index * 3.7 + weeksAgo * 0.25 + ((index + weeksAgo) % 3) * 0.15) * 10) / 10;
-        insertWeight.run(userId, week, weeksAgo === 0 ? today : addDays(week, 4), weight);
+        const weight = Math.round((74 + i * 3.7 + weeksAgo * 0.25 + ((i + weeksAgo) % 3) * 0.15) * 10) / 10;
+        await tx.execute({
+          sql: `INSERT INTO weight_checkins (user_id, week_start, date, weight_kg)
+            VALUES (?, ?, ?, ?)`,
+          args: [userId, week, weeksAgo === 0 ? today : addDays(week, 4), weight],
+        });
       }
 
       for (let offset = 0; offset >= -27; offset -= 1) {
@@ -156,7 +157,7 @@ export function seedDemoData(db: Database.Database): void {
           } else if (daysAgo === profile.pastCheckinStreak + 1) {
             checkedIn = false;
           } else {
-            checkedIn = (daysAgo + index * 3) % 4 !== 0;
+            checkedIn = (daysAgo + i * 3) % 4 !== 0;
           }
 
           if (daysAgo <= profile.pastExerciseStreak) {
@@ -164,7 +165,7 @@ export function seedDemoData(db: Database.Database): void {
           } else if (daysAgo === profile.pastExerciseStreak + 1) {
             exercised = false;
           } else {
-            exercised = checkedIn && (daysAgo + index * 2) % 3 === 0;
+            exercised = checkedIn && (daysAgo + i * 2) % 3 === 0;
           }
         }
 
@@ -175,32 +176,39 @@ export function seedDemoData(db: Database.Database): void {
         let exerciseMinutes: number;
 
         if (offset === 0) {
-          calories = Math.max(900, profile.goal.calorieGoal + TODAY_CALORIE_DELTAS[index]);
-          steps = Math.max(1000, profile.goal.stepGoal + TODAY_STEP_DELTAS[index]);
-          exerciseMinutes = exercised ? 30 + (index % 4) * 10 : 0;
+          calories = Math.max(900, profile.goal.calorieGoal + TODAY_CALORIE_DELTAS[i]);
+          steps = Math.max(1000, profile.goal.stepGoal + TODAY_STEP_DELTAS[i]);
+          exerciseMinutes = exercised ? 30 + (i % 4) * 10 : 0;
         } else {
           calories = Math.max(
             900,
-            profile.goal.calorieGoal + (((daysAgo * 7 + index * 13) % 5) - 2) * 100,
+            profile.goal.calorieGoal + (((daysAgo * 7 + i * 13) % 5) - 2) * 100,
           );
           steps = Math.max(
             1000,
-            profile.goal.stepGoal + (((daysAgo * 5 + index * 11) % 7) - 3) * 700,
+            profile.goal.stepGoal + (((daysAgo * 5 + i * 11) % 7) - 3) * 700,
           );
-          exerciseMinutes = exercised ? 25 + ((daysAgo + index) % 4) * 10 : 0;
+          exerciseMinutes = exercised ? 25 + ((daysAgo + i) % 4) * 10 : 0;
         }
 
-        insertCheckin.run(
-          userId,
-          addDays(today, offset),
-          calories,
-          steps,
-          exerciseMinutes,
-          new Date().toISOString(),
-        );
+        await tx.execute({
+          sql: `INSERT INTO daily_checkins (user_id, date, calories, steps, exercise_minutes, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+          args: [
+            userId,
+            addDays(today, offset),
+            calories,
+            steps,
+            exerciseMinutes,
+            new Date().toISOString(),
+          ],
+        });
       }
-    });
-  });
+    }
 
-  seed();
+    await tx.commit();
+  } catch (e) {
+    await tx.rollback();
+    throw e;
+  }
 }

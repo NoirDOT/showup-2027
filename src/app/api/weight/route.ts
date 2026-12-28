@@ -1,6 +1,6 @@
 import { getSessionUser } from "@/lib/auth";
 import { getDashboard } from "@/lib/dashboard";
-import { db } from "@/lib/db";
+import { db, ensureSchema } from "@/lib/db";
 import { isDateString, isNearToday, startOfWeek } from "@/lib/date";
 import { fail, readBody } from "@/lib/http";
 import { readWeight } from "@/lib/validation";
@@ -21,14 +21,16 @@ export async function POST(request: Request) {
   if (weightKg === null) return fail("Weight must be between 25 and 400 kg.");
 
   const weekStart = startOfWeek(date);
-  db.prepare(
-    `INSERT INTO weight_checkins (user_id, week_start, date, weight_kg, updated_at)
+  await ensureSchema();
+  await db.execute({
+    sql: `INSERT INTO weight_checkins (user_id, week_start, date, weight_kg, updated_at)
      VALUES (?, ?, ?, ?, ?)
      ON CONFLICT (user_id, week_start) DO UPDATE SET
        date = excluded.date,
        weight_kg = excluded.weight_kg,
        updated_at = excluded.updated_at`,
-  ).run(user.id, weekStart, date, weightKg, new Date().toISOString());
+    args: [user.id, weekStart, date, weightKg, new Date().toISOString()],
+  });
 
-  return Response.json(getDashboard(user, date));
+  return Response.json(await getDashboard(user, date));
 }

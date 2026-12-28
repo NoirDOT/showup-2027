@@ -6,7 +6,19 @@ export const metadata: Metadata = {
   title: "ONEDAY BETTER 2027",
   description:
     "A small-group fitness accountability app with daily check-ins, weekly goals and streaks.",
-  icons: { icon: "/logo.png" },
+  icons: {
+    icon: [
+      { url: "/icon.png", sizes: "64x64", type: "image/png" },
+      { url: "/logo.png", sizes: "256x256", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    title: "ONEDAY BETTER 2027",
+    description:
+      "A small-group fitness accountability app with daily check-ins, weekly goals and streaks.",
+    images: [{ url: "/logo.png", width: 256, height: 256 }],
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

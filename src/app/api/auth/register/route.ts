@@ -14,6 +14,10 @@ export async function POST(request: Request) {
   const pin = readPin(body.pin);
   const inviteCode = readText(body.inviteCode, 1, 80);
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const timezone =
+    typeof body.timezone === "string" && body.timezone.trim()
+      ? body.timezone.trim().slice(0, 60)
+      : "UTC";
 
   if (!name) return fail("Use a name with 2 to 30 letters or numbers.");
   if (!pin) return fail("Your PIN must be 4 to 8 digits.");
@@ -37,8 +41,8 @@ export async function POST(request: Request) {
 
   const pinHash = await bcrypt.hash(pin, 10);
   const insertResult = await db.execute({
-    sql: "INSERT INTO users (name, name_key, pin_hash, email) VALUES (?, ?, ?, ?)",
-    args: [name, nameKey, pinHash, email || null],
+    sql: "INSERT INTO users (name, name_key, pin_hash, email, timezone) VALUES (?, ?, ?, ?, ?)",
+    args: [name, nameKey, pinHash, email || null, timezone],
   });
 
   const user = { id: Number(insertResult.lastInsertRowid), name };

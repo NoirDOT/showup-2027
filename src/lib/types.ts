@@ -56,6 +56,7 @@ export type Member = {
   exercisedToday: boolean;
   checkinStreak: number;
   exerciseStreak: number;
+  weeklyCheckins: number;
 };
 
 export type Dashboard = {

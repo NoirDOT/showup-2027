@@ -1090,6 +1090,7 @@ function BroadcastBanner() {
 
 function Leaderboard({ data }: { data: Dashboard }) {
   const sorted = [...data.members].sort((a, b) => {
+    if (a.weeklyCheckins !== b.weeklyCheckins) return b.weeklyCheckins - a.weeklyCheckins;
     if (a.checkinStreak !== b.checkinStreak) return b.checkinStreak - a.checkinStreak;
     if (a.exerciseStreak !== b.exerciseStreak) return b.exerciseStreak - a.exerciseStreak;
     return a.name.localeCompare(b.name);
@@ -1099,7 +1100,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
     <section className="card mt-6 p-5 sm:p-6">
       <p className="eyebrow">Leaderboard</p>
       <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
-        Top streaks this week.
+        Top this week.
       </h2>
       <div className="mt-4 grid gap-2">
         {sorted.slice(0, 5).map((m, i) => (
@@ -1117,7 +1118,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
               )}
             </div>
             <div className="text-right text-xs font-bold text-muted">
-              Check-in: {m.checkinStreak} · Exercise: {m.exerciseStreak}
+              This week: {m.weeklyCheckins} check-ins · Streak: {m.checkinStreak}
             </div>
           </div>
         ))}

@@ -4,7 +4,6 @@ import { serverToday } from "@/lib/date";
 import { getSubscriptions, sendNotification } from "@/lib/push";
 
 export async function GET(request: Request) {
-  // Allow Vercel cron invocations or requests with matching secret
   const isVercelCron = request.headers.get("x-vercel-cron") === "1";
   const secret = process.env.CRON_SECRET;
   const authHeader = request.headers.get("authorization");
@@ -17,9 +16,12 @@ export async function GET(request: Request) {
   await ensureSchema();
   const today = serverToday();
 
-  // Find users who haven't checked in today
-  const usersResult = await db.execute("SELECT id, name FROM users");
-  const users = usersResult.rows as unknown as Array<{ id: number; name: string }>;
+  const usersResult = await db.execute("SELECT id, name, timezone FROM users");
+  const users = usersResult.rows as unknown as Array<{
+    id: number;
+    name: string;
+    timezone: string;
+  }>;
 
   const checkedInResult = await db.execute({
     sql: "SELECT user_id FROM daily_checkins WHERE date = ?",
@@ -31,8 +33,30 @@ export async function GET(request: Request) {
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
 
   for (const user of users) {
+    const tz = user.timezone || "UTC";
+    let localHour = "0";
+    try {
+      localHour = new Date().toLocaleString("en-US", {
+        timeZone: tz,
+        hour: "2-digit",
+        hour12: false,
+      });
+    } catch {
+      localHour = new Date().toLocaleString("en-US", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        hour12: false,
+      });
+    }
+
+    if (localHour !== "17") {
+      skipped += 1;
+      continue;
+    }
+
     if (checkedInSet.has(Number(user.id))) continue;
 
     const subs = await getSubscriptions(Number(user.id));
@@ -51,5 +75,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, today, sent, failed });
+  return NextResponse.json({ ok: true, today, sent, failed, skipped });
 }

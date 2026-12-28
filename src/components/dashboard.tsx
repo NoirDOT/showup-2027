@@ -272,7 +272,7 @@ function StatCard({
     <div className={`rounded-[1.5rem] border p-4 sm:p-5 ${toneClass}`}>
       <div className="flex items-start justify-between gap-2">
         <p
-          className={`text-[10px] font-extrabold uppercase tracking-[0.15em] ${
+          className={`text-[12px] font-extrabold uppercase tracking-[0.1em] ${
             tone === "dark" ? "text-paper/65" : "text-ink/65"
           }`}
         >
@@ -287,7 +287,7 @@ function StatCard({
       </div>
       <p className="mt-3 flex items-baseline gap-1.5">
         <span className="number text-4xl font-black sm:text-[2.6rem]">{value}</span>
-        {unit && <span className={`text-xs font-bold ${mutedClass}`}>{unit}</span>}
+        {unit && <span className={`text-sm font-bold ${mutedClass}`}>{unit}</span>}
       </p>
       <p className={`mt-1.5 text-[11px] font-semibold leading-snug ${mutedClass}`}>
         {note}
@@ -357,7 +357,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
       <form onSubmit={handleSubmit} className="mt-5">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="block">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Calories
             </span>
             <input
@@ -369,13 +369,13 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               aria-label="Calories eaten today"
               className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
-            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+            <span className="mt-1.5 block text-[13px] font-semibold text-muted">
               Goal: {formatNumber(data.goals.calorieGoal)} kcal or less
             </span>
           </label>
 
           <label className="block">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Steps
             </span>
             <input
@@ -387,13 +387,13 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               aria-label="Steps walked today"
               className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
-            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+            <span className="mt-1.5 block text-[13px] font-semibold text-muted">
               Goal: {formatNumber(data.goals.stepGoal)} steps
             </span>
           </label>
 
           <label className="block">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Exercise
             </span>
             <input
@@ -405,7 +405,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               aria-label="Exercise minutes today"
               className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
-            <span className="mt-1.5 block text-[11px] font-semibold text-muted">
+            <span className="mt-1.5 block text-[13px] font-semibold text-muted">
               Minutes · {data.progress.exerciseDaysMet}/{data.goals.exerciseDaysGoal}{" "}
               days this week
             </span>
@@ -493,10 +493,10 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
 
       <div className="mt-6 border-t border-ink/10 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted">
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
             Monday to Sunday
           </p>
-          <p className="text-[11px] font-bold text-muted">
+          <p className="text-[13px] font-bold text-muted">
             {progress.checkinDays} of 7 check-ins
           </p>
         </div>
@@ -505,7 +505,7 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
             <DayDot key={day.date} day={day} />
           ))}
         </div>
-        <p className="mt-2 text-[10px] font-semibold text-muted">
+        <p className="mt-2 text-[12px] font-semibold text-muted">
           Coral dot = exercise · Green dot = step goal
         </p>
       </div>
@@ -549,7 +549,7 @@ function GoalBar({
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-1.5 text-[11px] font-semibold text-muted">{detail}</p>
+      <p className="mt-1.5 text-[13px] font-semibold text-muted">{detail}</p>
     </div>
   );
 }
@@ -654,7 +654,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
 
       <form onSubmit={handleSubmit} className="mt-5">
         <label className="block">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-paper/60">
+          <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-paper/60">
             Weight (kg)
           </span>
           <input
@@ -671,7 +671,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
         </label>
 
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] font-semibold leading-snug text-paper/60">
+          <p className="text-[13px] font-semibold leading-snug text-paper/60">
             {logged && data.weight
               ? `Saved: ${data.weight.weightKg} kg on ${formatShortDate(data.weight.date)}.`
               : "Counts toward your four weekly goals."}
@@ -742,7 +742,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
       <form onSubmit={handleSubmit} className="mt-5">
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Calories per day
             </span>
             <input
@@ -759,7 +759,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
 
           <label className="block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Days under budget
             </span>
             <input
@@ -776,7 +776,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
 
           <label className="block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Steps per day
             </span>
             <input
@@ -793,7 +793,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
 
           <label className="block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Days hitting steps
             </span>
             <input
@@ -810,7 +810,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
 
           <label className="col-span-2 block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Exercise days (0 to 7)
             </span>
             <input
@@ -827,7 +827,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
 
           <label className="col-span-2 block">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
               Planned rest days (0 to 7)
             </span>
             <input
@@ -903,7 +903,7 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-sm font-extrabold">{member.name}</p>
                 {member.isMe && (
-                  <span className="rounded-full bg-ink px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-lime">
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-lime">
                     You
                   </span>
                 )}
@@ -940,7 +940,7 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
                   {member.checkinStreak === 1 ? "day" : "days"}
                 </span>
               </p>
-              <p className="mt-1 text-[10px] font-semibold text-muted">
+              <p className="mt-1 text-[12px] font-semibold text-muted">
                 Exercise: {member.exerciseStreak}{" "}
                 {member.exerciseStreak === 1 ? "day" : "days"}
               </p>
@@ -997,7 +997,7 @@ function WeightTrendCard() {
           className="text-ink"
         />
       </svg>
-      <p className="mt-2 text-[11px] font-semibold text-muted">
+      <p className="mt-2 text-[13px] font-semibold text-muted">
         {entries.length} entries · {min.toFixed(1)}–{max.toFixed(1)} kg
       </p>
     </section>
@@ -1041,7 +1041,7 @@ function StreakFreezeCard({ data, onUpdate, onNotice }: { data: Dashboard; onUpd
   return (
     <div className="rounded-2xl border border-ink/10 bg-card p-4">
       <p className="text-sm font-extrabold">Streak freeze</p>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Check‑in yesterday to keep your streak. {data.streakFreezesUsed}/{data.streakFreezesAllowed} freezes used this month.
       </p>
       {freezesAvailable && (
@@ -1055,7 +1055,7 @@ function StreakFreezeCard({ data, onUpdate, onNotice }: { data: Dashboard; onUpd
         </button>
       )}
       {notice && (
-        <p className="mt-2 text-xs font-bold text-muted">{notice}</p>
+        <p className="mt-2 text-sm font-bold text-muted">{notice}</p>
       )}
     </div>
   );
@@ -1172,7 +1172,7 @@ function ProfilePhotoCard() {
   return (
     <div className="rounded-2xl border border-ink/10 bg-card p-4">
       <p className="text-sm font-extrabold">Profile photo</p>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Upload a square photo (max 200 KB). Only you can see it.
       </p>
       <div className="mt-3 flex items-center gap-3">
@@ -1209,7 +1209,7 @@ function ProfilePhotoCard() {
         onChange={handleFileChange}
         className="hidden"
       />
-      {notice && <p className="mt-2 text-xs font-bold text-muted">{notice}</p>}
+      {notice && <p className="mt-2 text-sm font-bold text-muted">{notice}</p>}
     </div>
   );
 }
@@ -1268,12 +1268,12 @@ function Leaderboard({ data }: { data: Dashboard }) {
               <span className="number text-lg font-black text-muted">#{i + 1}</span>
               <span className="text-sm font-extrabold">{m.name}</span>
               {m.isMe && (
-                <span className="rounded-full bg-ink px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.12em] text-lime">
+                <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-lime">
                   You
                 </span>
               )}
             </div>
-            <div className="text-right text-xs font-bold text-muted">
+            <div className="text-right text-sm font-bold text-muted">
               This week: {m.weeklyCheckins} check-ins · Streak: {m.checkinStreak}
             </div>
           </div>
@@ -1346,7 +1346,7 @@ function RemindersCard() {
   return (
     <div className="rounded-2xl border border-ink/10 bg-card p-4">
       <p className="text-sm font-extrabold">Daily reminder</p>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Get a push notification on days you have not checked in.
       </p>
       <div className="mt-3 flex gap-2">
@@ -1375,7 +1375,7 @@ function RemindersCard() {
         </p>
       )}
       {status === "disabled" && (
-        <p className="mt-2 text-xs font-bold text-muted">Reminders disabled.</p>
+        <p className="mt-2 text-sm font-bold text-muted">Reminders disabled.</p>
       )}
     </div>
   );
@@ -1438,7 +1438,7 @@ function WeeklySummaryCard() {
   return (
     <div className="rounded-2xl border border-ink/10 bg-card p-4">
       <p className="text-sm font-extrabold">Weekly summary email</p>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Send yourself a summary of your week by email.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -1467,7 +1467,7 @@ function WeeklySummaryCard() {
         </button>
       </div>
       {notice && (
-        <p className="mt-2 text-xs font-bold text-muted">{notice}</p>
+        <p className="mt-2 text-sm font-bold text-muted">{notice}</p>
       )}
     </div>
   );
@@ -1492,7 +1492,7 @@ function PwaInstallPrompt() {
   return (
     <div className="rounded-2xl border border-ink/10 bg-card p-4">
       <p className="text-sm font-extrabold">Install app</p>
-      <p className="mt-1 text-xs text-muted">
+      <p className="mt-1 text-sm text-muted">
         Add ONEDAY BETTER 2027 to your home screen.
       </p>
       <button

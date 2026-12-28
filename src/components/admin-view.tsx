@@ -110,7 +110,7 @@ export function AdminView() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "oneday-better-2027-group.csv";
+      a.download = "oneday-better-2027-squad.csv";
       a.click();
       URL.revokeObjectURL(url);
     } catch {
@@ -144,18 +144,18 @@ export function AdminView() {
         </form>
 
         {error && (
-          <p className="mt-4 text-sm font-bold text-[#8c2f1c]">{error}</p>
+          <p className="mt-4 text-sm font-bold text-coral">{error}</p>
         )}
 
         <div className="mt-6 rounded-2xl border border-ink/10 bg-card p-4">
-          <p className="text-sm font-extrabold">Send a group message</p>
+          <p className="text-sm font-extrabold">Send a squad message</p>
           <p className="mt-1 text-xs text-muted">
             Sends a push notification and shows a banner in the app.
           </p>
           <textarea
             value={broadcastMessage}
             onChange={(e) => setBroadcastMessage(e.target.value)}
-            placeholder="Message to the group"
+            placeholder="Message to the squad"
             className="mt-3 h-20 w-full rounded-xl border-2 border-ink/10 bg-paper/60 px-3.5 text-sm font-bold outline-none focus:border-ink"
           />
           <div className="mt-3 flex flex-wrap gap-3">
@@ -173,7 +173,7 @@ export function AdminView() {
               disabled={!code}
               className="h-10 rounded-full border-2 border-ink bg-card px-5 text-xs font-extrabold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
             >
-              Export group data (CSV)
+              Export squad data (CSV)
             </button>
           </div>
           {broadcastNotice && (

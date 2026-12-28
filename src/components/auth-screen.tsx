@@ -85,7 +85,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             Together.
           </h1>
           <p className="mt-5 max-w-md text-[15px] leading-relaxed text-paper/75">
-            Daily check-ins, steps, calories and one weigh-in a week. The group
+            Daily check-ins, steps, calories and one weigh-in a week. The squad
             chat stays on WhatsApp. This is where the week lives.
           </p>
         </div>
@@ -107,7 +107,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                 Members only
               </p>
               <h2 className="mt-1.5 text-3xl font-black tracking-[-0.045em]">
-                {mode === "login" ? "Welcome back." : "Join the group."}
+                {mode === "login" ? "Welcome back." : "Join the squad."}
               </h2>
             </div>
             <span className="mt-1 rounded-full bg-lime px-3 py-1 text-[11px] font-black">
@@ -117,7 +117,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {mode === "login"
               ? "Sign in with your name and PIN. Your check-in takes less than a minute."
-              : "Create your account with the invite code from the group."}
+              : "Create your account with the invite code from the squad."}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -133,7 +133,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                 maxLength={30}
                 autoComplete="username"
                 placeholder="Your name"
-                className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-card"
               />
             </label>
 
@@ -153,7 +153,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                 maxLength={8}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 placeholder="4 to 8 digits"
-                className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold tracking-[0.2em] outline-none transition placeholder:tracking-normal placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold tracking-[0.2em] outline-none transition placeholder:tracking-normal placeholder:text-ink/30 focus:border-ink focus:bg-card"
               />
             </label>
 
@@ -168,8 +168,8 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                     onChange={(event) => setInviteCode(event.target.value)}
                     required
                     autoComplete="off"
-                    placeholder="Ask the group admin"
-                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                    placeholder="Ask the squad admin"
+                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-card"
                   />
                 </label>
                 <label className="block">
@@ -182,7 +182,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-white"
+                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-card"
                   />
                 </label>
               </>
@@ -191,7 +191,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             {error && (
               <p
                 role="alert"
-                className="rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm font-semibold leading-snug text-[#8c2f1c]"
+                className="rounded-2xl border border-coral/40 bg-coral/10 px-4 py-3 text-sm font-semibold leading-snug text-coral"
               >
                 {error}
               </p>
@@ -208,7 +208,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                   : "Creating account..."
                 : mode === "login"
                   ? "Sign in"
-                  : "Join the group"}
+                  : "Join the squad"}
             </button>
           </form>
 

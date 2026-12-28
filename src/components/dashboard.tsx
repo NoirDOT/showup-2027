@@ -16,7 +16,7 @@ type FormProps = {
 };
 
 const SMALL_INPUT =
-  "mt-1.5 h-11 w-full rounded-xl border-2 border-ink/10 bg-paper/60 px-3.5 text-sm font-bold outline-none transition placeholder:font-medium placeholder:text-ink/25 focus:border-ink focus:bg-white";
+  "mt-1.5 h-11 w-full rounded-xl border-2 border-ink/10 bg-paper/60 px-3.5 text-sm font-bold outline-none transition placeholder:font-medium placeholder:text-ink/25 focus:border-ink focus:bg-card";
 
 export function DashboardView({
   initial,
@@ -134,7 +134,7 @@ export function DashboardView({
             role={notice.kind === "error" ? "alert" : "status"}
             className={`mt-5 flex items-start justify-between gap-4 rounded-2xl border px-4 py-3 text-sm font-bold ${
               notice.kind === "error"
-                ? "border-coral/40 bg-coral/10 text-[#8c2f1c]"
+                ? "border-coral/40 bg-coral/10 text-coral"
                 : "border-forest/20 bg-lime text-ink"
             }`}
           >
@@ -188,7 +188,7 @@ export function DashboardView({
             }
           />
           <StatCard
-            label="Group today"
+            label="Squad today"
             value={`${inToday}/${data.memberCount}`}
             note="Checked in so far today."
           />
@@ -228,7 +228,7 @@ export function DashboardView({
           </div>
         </div>
 
-        <GroupBoard data={data} inToday={inToday} />
+        <SquadBoard data={data} inToday={inToday} />
 
         <StreakFreezeCard data={data} onUpdate={setData} onNotice={setNotice} />
 
@@ -368,7 +368,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               onChange={(event) => setCalories(cleanNumber(event.target.value))}
               placeholder="0"
               aria-label="Calories eaten today"
-              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
             <span className="mt-1.5 block text-[11px] font-semibold text-muted">
               Goal: {formatNumber(data.goals.calorieGoal)} kcal or less
@@ -386,7 +386,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               onChange={(event) => setSteps(cleanNumber(event.target.value))}
               placeholder="0"
               aria-label="Steps walked today"
-              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
             <span className="mt-1.5 block text-[11px] font-semibold text-muted">
               Goal: {formatNumber(data.goals.stepGoal)} steps
@@ -404,7 +404,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
               onChange={(event) => setExercise(cleanNumber(event.target.value))}
               placeholder="0"
               aria-label="Exercise minutes today"
-              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-white"
+              className="number mt-1.5 h-14 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-2xl font-black outline-none transition placeholder:text-ink/25 focus:border-ink focus:bg-card"
             />
             <span className="mt-1.5 block text-[11px] font-semibold text-muted">
               Minutes · {data.progress.exerciseDaysMet}/{data.goals.exerciseDaysGoal}{" "}
@@ -646,7 +646,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
       </div>
 
       <p className="mt-2 text-sm leading-relaxed text-paper/70">
-        Only you can see this number. It is never shown on the group board.
+        Only you can see this number. It is never shown on the squad board.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5">
@@ -858,12 +858,12 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
   );
 }
 
-function GroupBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
+function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">The group</p>
+          <p className="eyebrow">The squad</p>
           <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
             Who showed up today?
           </h2>
@@ -916,7 +916,7 @@ function GroupBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
                       </span>
                     )}
                     {member.exercisedToday && (
-                      <span className="rounded-full bg-coral/15 px-2 py-0.5 text-[#923922]">
+                      <span className="rounded-full bg-coral/15 px-2 py-0.5 text-coral">
                         Exercise ✓
                       </span>
                     )}
@@ -1367,7 +1367,7 @@ function RemindersCard() {
         )}
       </div>
       {status === "error" && (
-        <p className="mt-2 text-xs font-bold text-[#8c2f1c]">
+        <p className="mt-2 text-xs font-bold text-coral">
           Could not enable reminders. Check browser permissions.
         </p>
       )}

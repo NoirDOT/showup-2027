@@ -20,18 +20,23 @@
 
 html.dark {
   color-scheme: dark;
-  --color-paper: #0f1411;
-  --color-card: #1a211c;
-  --color-ink: #eef2ec;
-  --color-muted: #9aa39b;
-  --color-forest: #5fa876;
-  --color-coral: #ff8a6f;
-  --color-lime: #d8ff3e;
+  --color-paper: #0a0a0a;
+  --color-card: #111111;
+  --color-ink: #e8e8e8;
+  --color-muted: #8a8a8a;
+  --color-forest: #35d39a;
+  --color-coral: #d99a4e;
+  --color-lime: #1eb87f;
+  background: var(--color-paper);
 }
 
 html.dark body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+html.dark .bg-ink .text-lime {
+  color: #0a0a0a;
 }
 
 html.dark .card {
@@ -40,12 +45,12 @@ html.dark .card {
 }
 
 html.dark .bg-ink {
-  background-color: #d8ff3e;
-  color: #172019;
+  background-color: #1eb87f;
+  color: #0a0a0a;
 }
 
 html.dark .bg-lime {
-  color: #172019;
+  color: #0a0a0a;
 }
 
 html.dark .bg-paper {
@@ -54,6 +59,13 @@ html.dark .bg-paper {
 
 html {
   background: #f4efe4;
+}
+
+html.dark .paper-grid {
+  background-image: radial-gradient(
+    rgba(255, 255, 255, 0.05) 1px,
+    transparent 1px
+  );
 }
 
 body {
@@ -73,7 +85,7 @@ button {
 
 ::selection {
   background: var(--color-lime);
-  color: var(--color-ink);
+  color: #0a0a0a;
 }
 
 .card {

@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "ONEDAY BETTER 2027",
   description:
-    "A small-group fitness accountability app with daily check-ins, weekly goals and streaks.",
+    "A small-squad fitness accountability app with daily check-ins, weekly goals and streaks.",
   icons: {
     icon: [
       { url: "/icon.png", sizes: "64x64", type: "image/png" },
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "ONEDAY BETTER 2027",
     description:
-      "A small-group fitness accountability app with daily check-ins, weekly goals and streaks.",
+      "A small-squad fitness accountability app with daily check-ins, weekly goals and streaks.",
     images: [{ url: "/logo.png", width: 256, height: 256 }],
   },
 };

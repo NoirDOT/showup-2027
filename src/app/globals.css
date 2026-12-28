@@ -4,13 +4,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-paper: #fafafa;
+  --color-paper: #F5F5DC;
   --color-card: #ffffff;
-  --color-ink: #111111;
-  --color-muted: #666666;
-  --color-lime: #38bdf8;
-  --color-forest: #059669;
-  --color-coral: #f87171;
+  --color-ink: #2c3e50;
+  --color-muted: #6D8196;
+  --color-lime: #93C572;
+  --color-forest: #89CFF0;
+  --color-coral: #82C8E5;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
@@ -21,13 +21,13 @@
 
 html.dark {
   color-scheme: dark;
-  --color-paper: #121212;
-  --color-card: #1f1f1f;
-  --color-ink: #e0e0e0;
-  --color-muted: #737373;
-  --color-forest: #047857;
-  --color-coral: #fc8181;
-  --color-lime: #67e8f9;
+  --color-paper: #1a2634;
+  --color-card: #243447;
+  --color-ink: #e8edf2;
+  --color-muted: #8899a6;
+  --color-forest: #89CFF0;
+  --color-coral: #82C8E5;
+  --color-lime: #93C572;
   background: var(--color-paper);
 }
 
@@ -37,7 +37,7 @@ html.dark body {
 }
 
 html.dark .bg-ink .text-lime {
-  color: #121212;
+  color: #1a2634;
 }
 
 html.dark .card {
@@ -46,12 +46,12 @@ html.dark .card {
 }
 
 html.dark .bg-ink {
-  background-color: #67e8f9;
-  color: #121212;
+  background-color: #93C572;
+  color: #1a2634;
 }
 
 html.dark .bg-lime {
-  color: #121212;
+  color: #1a2634;
 }
 
 html.dark .bg-paper {
@@ -59,7 +59,7 @@ html.dark .bg-paper {
 }
 
 html {
-  background: #fafafa;
+  background: #F5F5DC;
 }
 
 html.dark .paper-grid {
@@ -86,7 +86,7 @@ button {
 
 ::selection {
   background: var(--color-lime);
-  color: #121212;
+  color: #2c3e50;
 }
 
 .card {

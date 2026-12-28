@@ -241,7 +241,7 @@ export function DashboardView({
         <PwaInstallPrompt />
 
         <p className="mt-8 text-center text-xs font-semibold text-muted">
-          Keep the chat in WhatsApp. Keep the numbers here.
+          "Success is the sum of small efforts, repeated day in and day out." — Robert Collier
         </p>
       </main>
     </div>
@@ -1548,15 +1548,39 @@ function ToolsSection() {
 
 function buildShareUrl(data: Dashboard): string {
   const { progress, goals } = data;
+  const bar = (value: number, target: number): string => {
+    const total = Math.max(1, target);
+    const filled = Math.min(total, Math.max(0, value));
+    const empty = total - filled;
+    return "█".repeat(filled) + "░".repeat(empty);
+  };
+  const streakLine =
+    data.checkinStreak >= 30
+      ? `🏆 ${data.checkinStreak}-day check-in streak — unstoppable`
+      : data.checkinStreak >= 7
+        ? `🔥 ${data.checkinStreak}-day check-in streak — on fire`
+        : data.checkinStreak > 0
+          ? `✨ ${data.checkinStreak}-day check-in streak — keep going`
+          : `🌱 Starting fresh today`;
   const lines = [
-    `ONEDAY BETTER 2027 · ${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
-    `🔥 ${data.checkinStreak}-day check-in streak · ${data.exerciseStreak}-day exercise streak`,
+    `ONEDAY BETTER 2027`,
+    `${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
     ``,
-    `Check-ins:        ${progress.checkinDays}/7`,
-    `Under calories:   ${progress.calorieDaysMet}/${goals.calorieDaysGoal}`,
-    `Steps hit:        ${progress.stepDaysMet}/${goals.stepDaysGoal}`,
-    `Exercise days:    ${progress.exerciseDaysMet}/${goals.exerciseDaysGoal}`,
-    `Weigh-in:         ${progress.weighedIn ? "done ✓" : "not yet"}`,
+    streakLine,
+    `Exercise streak: ${data.exerciseStreak} day${data.exerciseStreak === 1 ? "" : "s"}`,
+    ``,
+    `This week`,
+    `Check-ins     ${bar(progress.checkinDays, 7)} ${progress.checkinDays}/7`,
+    `Calories     ${bar(progress.calorieDaysMet, goals.calorieDaysGoal)} ${progress.calorieDaysMet}/${goals.calorieDaysGoal}`,
+    `Steps        ${bar(progress.stepDaysMet, goals.stepDaysGoal)} ${progress.stepDaysMet}/${goals.stepDaysGoal}`,
+    `Exercise     ${bar(progress.exerciseDaysMet, goals.exerciseDaysGoal)} ${progress.exerciseDaysMet}/${goals.exerciseDaysGoal}`,
+    `Weigh-in     ${progress.weighedIn ? "done ✓" : "not yet"}`,
+    ``,
+    progress.goalsMet === 4
+      ? "All four goals hit. Perfect week. 🎉"
+      : `${progress.goalsMet} of 4 goals hit so far. Keep showing up.`,
+    ``,
+    `Chat stays on WhatsApp. Numbers live here.`,
   ];
   return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
 }

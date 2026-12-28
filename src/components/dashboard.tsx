@@ -413,26 +413,25 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-xs space-y-2">
-            <p className="text-sm italic leading-relaxed text-muted">
-              "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Will Durant
-            </p>
-            <p className="text-sm leading-relaxed text-muted">
-              Leave a field blank if you did not track it. Saving counts as your
-              daily check-in.
+          <p className="text-sm italic leading-relaxed text-muted">
+            "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Will Durant
+          </p>
+          <div className="flex flex-col items-end gap-1.5">
+            <button
+              type="submit"
+              disabled={busy}
+              className="h-12 shrink-0 rounded-full bg-ink px-6 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+            >
+              {busy
+                ? "Saving..."
+                : checkedIn
+                  ? "Update check-in"
+                  : "Save check-in"}
+            </button>
+            <p className="text-sm leading-relaxed text-muted whitespace-nowrap">
+              Leave a field blank if you did not track it. Saving counts as your daily check-in.
             </p>
           </div>
-          <button
-            type="submit"
-            disabled={busy}
-            className="h-12 shrink-0 rounded-full bg-ink px-6 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
-          >
-            {busy
-              ? "Saving..."
-              : checkedIn
-                ? "Update check-in"
-                : "Save check-in"}
-          </button>
         </div>
       </form>
     </section>

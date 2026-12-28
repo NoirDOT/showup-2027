@@ -33,29 +33,10 @@ export async function GET(request: Request) {
 
   let sent = 0;
   let failed = 0;
-  let skipped = 0;
 
   for (const user of users) {
-    const tz = user.timezone || "UTC";
-    let localHour = "0";
-    try {
-      localHour = new Date().toLocaleString("en-US", {
-        timeZone: tz,
-        hour: "2-digit",
-        hour12: false,
-      });
-    } catch {
-      localHour = new Date().toLocaleString("en-US", {
-        timeZone: "UTC",
-        hour: "2-digit",
-        hour12: false,
-      });
-    }
-
-    if (localHour !== "17") {
-      skipped += 1;
-      continue;
-    }
+    // Vercel Hobby plan allows only daily crons, so we send to every user
+    // who has not checked in today (no hourly timezone gating).
 
     if (checkedInSet.has(Number(user.id))) continue;
 
@@ -75,5 +56,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, today, sent, failed, skipped });
+  return NextResponse.json({ ok: true, today, sent, failed });
 }

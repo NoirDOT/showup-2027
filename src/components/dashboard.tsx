@@ -338,7 +338,10 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
 
   return (
     <section className="card p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+      <p className="text-sm italic leading-relaxed text-muted">
+        "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Will Durant
+      </p>
+      <div className="mt-3 flex items-start justify-between gap-3">
         <div>
           <p className="eyebrow">Daily check-in</p>
           <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
@@ -413,9 +416,6 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
         </div>
 
         <div className="mt-4 border-t border-ink/10 pt-4">
-          <p className="text-sm italic leading-relaxed text-muted">
-            "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Will Durant
-          </p>
           <div className="mt-3 flex justify-end">
             <button
               type="submit"

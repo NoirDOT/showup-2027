@@ -197,6 +197,7 @@ export function DashboardView({
               onUpdate={setData}
               onNotice={setNotice}
             />
+            <WeightTrendCard />
             <WeeklyGoalsForm
               key={`${data.goals.weekStart}-${data.goals.calorieGoal}-${data.goals.calorieDaysGoal}-${data.goals.stepGoal}-${data.goals.stepDaysGoal}-${data.goals.exerciseDaysGoal}`}
               data={data}
@@ -897,6 +898,58 @@ function GroupBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function WeightTrendCard() {
+  const [entries, setEntries] = useState<{ date: string; weightKg: number }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/weight/history", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((payload) => {
+        if (payload?.entries) setEntries(payload.entries);
+      })
+      .catch(() => {});
+  }, []);
+
+  if (entries.length < 2) return null;
+
+  const min = Math.min(...entries.map((e) => e.weightKg));
+  const max = Math.max(...entries.map((e) => e.weightKg));
+  const range = max - min || 1;
+  const width = 280;
+  const height = 80;
+  const points = entries
+    .map((e, i) => {
+      const x = (i / (entries.length - 1)) * width;
+      const y = height - ((e.weightKg - min) / range) * height;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <p className="eyebrow">Weight trend</p>
+      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Your last weeks.</h2>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="mt-4 h-20 w-full"
+        role="img"
+        aria-label="Weight trend"
+      >
+        <polyline
+          points={points}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          className="text-ink"
+        />
+      </svg>
+      <p className="mt-2 text-[11px] font-semibold text-muted">
+        {entries.length} entries · {min.toFixed(1)}–{max.toFixed(1)} kg
+      </p>
     </section>
   );
 }

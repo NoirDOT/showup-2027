@@ -125,11 +125,12 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                   localStorage.setItem("showup-theme", isDark ? "dark" : "light");
                 } catch {}
               }}
-              className="mt-1 grid h-8 w-8 place-items-center rounded-full border border-ink/20 text-sm transition hover:border-ink hover:bg-card"
+              className="dark-toggle"
               aria-label="Toggle dark mode"
             >
               <span className="dark:hidden">☾</span>
               <span className="hidden dark:inline">☀</span>
+              <span className="text-xs font-bold">Theme</span>
             </button>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">

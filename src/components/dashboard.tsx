@@ -76,11 +76,12 @@ export function DashboardView({
                   localStorage.setItem("showup-theme", isDark ? "dark" : "light");
                 } catch {}
               }}
-              className="grid h-9 w-9 place-items-center rounded-full border border-ink/30 text-sm transition hover:border-ink hover:bg-card"
+              className="dark-toggle"
               aria-label="Toggle dark mode"
             >
               <span className="dark:hidden">☾</span>
               <span className="hidden dark:inline">☀</span>
+              <span className="text-xs font-bold">Theme</span>
             </button>
             <span className="hidden items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1.5 text-xs font-extrabold sm:inline-flex">
               <span

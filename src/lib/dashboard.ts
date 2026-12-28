@@ -262,6 +262,25 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
   const usersResult = await db.execute("SELECT id, name FROM users ORDER BY name COLLATE NOCASE");
   const users = usersResult.rows as unknown as UserRow[];
 
+  const weekAllResult = await db.execute({
+    sql: `SELECT user_id FROM daily_checkins WHERE date >= ? AND date <= ?`,
+    args: [weekStart, weekEnd],
+  });
+  const weeklyCheckinsByUser = new Map<number, number>();
+  for (const row of weekAllResult.rows) {
+    const uid = Number((row as any).user_id);
+    weeklyCheckinsByUser.set(uid, (weeklyCheckinsByUser.get(uid) ?? 0) + 1);
+  }
+
+  const weekStepsResult = await db.execute({
+    sql: `SELECT user_id, COALESCE(SUM(steps), 0) AS total_steps FROM daily_checkins WHERE date >= ? AND date <= ? GROUP BY user_id`,
+    args: [weekStart, weekEnd],
+  });
+  const weeklyStepsByUser = new Map<number, number>();
+  for (const row of weekStepsResult.rows) {
+    weeklyStepsByUser.set(Number((row as any).user_id), Number((row as any).total_steps));
+  }
+
   const todayResultAll = await db.execute({
     sql: `SELECT user_id, steps, exercise_minutes
            FROM daily_checkins
@@ -289,6 +308,8 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
       exercisedToday: (todayEntry?.exercise_minutes ?? 0) > 0,
       checkinStreak: streakLength(checkinDates.get(memberId) ?? new Set(), date),
       exerciseStreak: streakLength(exerciseDates.get(memberId) ?? new Set(), date),
+      weeklyCheckins: weeklyCheckinsByUser.get(memberId) ?? 0,
+      weeklySteps: weeklyStepsByUser.get(memberId) ?? 0,
     });
   }
 

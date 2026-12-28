@@ -44,7 +44,15 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
     setError(null);
     setBusy("form");
     await signIn(
-      mode === "register" ? { name, pin, inviteCode, email } : { name, pin },
+      mode === "register"
+        ? {
+            name,
+            pin,
+            inviteCode,
+            email,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }
+        : { name, pin },
       `/api/auth/${mode}`,
     );
     setBusy(null);

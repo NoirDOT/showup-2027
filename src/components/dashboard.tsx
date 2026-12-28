@@ -413,11 +413,15 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-xs text-sm leading-relaxed text-muted">
-            "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Aristotle
-            Leave a field blank if you did not track it. Saving counts as your
-            daily check-in.
-          </p>
+          <div className="max-w-xs space-y-2">
+            <p className="text-sm italic leading-relaxed text-muted">
+              "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Aristotle
+            </p>
+            <p className="text-sm leading-relaxed text-muted">
+              Leave a field blank if you did not track it. Saving counts as your
+              daily check-in.
+            </p>
+          </div>
           <button
             type="submit"
             disabled={busy}
@@ -481,7 +485,7 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
           {progress.goalsMet} of 4 goals hit
         </span>
       </div>
-      <p className="mt-2 text-sm italic text-muted">
+      <p className="mt-2 text-sm italic text-muted" style={{ marginBottom: 0 }}>
         "It is not about perfect. It is about effort, and showing up." — Unknown
       </p>
 

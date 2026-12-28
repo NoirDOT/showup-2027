@@ -201,7 +201,7 @@ export function DashboardView({
             />
             <WeightTrendCard />
             <WeeklyGoalsForm
-              key={`${data.goals.weekStart}-${data.goals.calorieGoal}-${data.goals.calorieDaysGoal}-${data.goals.stepGoal}-${data.goals.stepDaysGoal}-${data.goals.exerciseDaysGoal}`}
+              key={`${data.goals.weekStart}-${data.goals.calorieGoal}-${data.goals.calorieDaysGoal}-${data.goals.stepGoal}-${data.goals.stepDaysGoal}-${data.goals.exerciseDaysGoal}-${data.goals.restDaysGoal}`}
               data={data}
               onUpdate={setData}
               onNotice={setNotice}
@@ -678,6 +678,9 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
   const [exerciseDaysGoal, setExerciseDaysGoal] = useState(
     String(data.goals.exerciseDaysGoal),
   );
+  const [restDaysGoal, setRestDaysGoal] = useState(
+    String(data.goals.restDaysGoal),
+  );
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -690,6 +693,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
       stepGoal: Number(stepGoal),
       stepDaysGoal: Number(stepDaysGoal),
       exerciseDaysGoal: Number(exerciseDaysGoal),
+      restDaysGoal: Number(restDaysGoal),
     });
     setBusy(false);
 
@@ -793,6 +797,23 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
               required
               value={exerciseDaysGoal}
               onChange={(event) => setExerciseDaysGoal(event.target.value)}
+              className={`${SMALL_INPUT} number`}
+            />
+          </label>
+
+          <label className="col-span-2 block">
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+              Planned rest days (0 to 7)
+            </span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={7}
+              step={1}
+              required
+              value={restDaysGoal}
+              onChange={(event) => setRestDaysGoal(event.target.value)}
               className={`${SMALL_INPUT} number`}
             />
           </label>

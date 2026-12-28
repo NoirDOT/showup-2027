@@ -16,6 +16,7 @@ const DEFAULT_GOALS = {
   stepGoal: 8000,
   stepDaysGoal: 5,
   exerciseDaysGoal: 3,
+  restDaysGoal: 2,
 };
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -27,6 +28,7 @@ type GoalRow = {
   step_goal: number;
   step_days_goal: number;
   exercise_days_goal: number;
+  rest_days_goal: number;
 };
 
 type DailyRow = {
@@ -74,13 +76,14 @@ function mapGoals(row: GoalRow, weekStart: string): Goals {
     stepGoal: row.step_goal,
     stepDaysGoal: row.step_days_goal,
     exerciseDaysGoal: row.exercise_days_goal,
+    restDaysGoal: row.rest_days_goal ?? 2,
   };
 }
 
 async function getEffectiveGoals(userId: number, weekStart: string): Promise<Goals> {
   await ensureSchema();
   const currentResult = await db.execute({
-    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
+    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal, rest_days_goal
            FROM weekly_goals
            WHERE user_id = ? AND week_start = ?`,
     args: [userId, weekStart],
@@ -90,7 +93,7 @@ async function getEffectiveGoals(userId: number, weekStart: string): Promise<Goa
   if (current) return mapGoals(current, weekStart);
 
   const previousResult = await db.execute({
-    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal
+    sql: `SELECT week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal, rest_days_goal
            FROM weekly_goals
            WHERE user_id = ? AND week_start < ?
            ORDER BY week_start DESC

@@ -52,7 +52,7 @@ export function ensureSchema(): Promise<void> {
       await db.execute(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE, pin_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS daily_checkins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, date TEXT NOT NULL, calories INTEGER, steps INTEGER, exercise_minutes INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, date));`);
-      await db.execute(`CREATE TABLE IF NOT EXISTS weekly_goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, week_start TEXT NOT NULL, calorie_goal INTEGER NOT NULL, calorie_days_goal INTEGER NOT NULL, step_goal INTEGER NOT NULL, step_days_goal INTEGER NOT NULL, exercise_days_goal INTEGER NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, week_start));`);
+      await db.execute(`CREATE TABLE IF NOT EXISTS weekly_goals (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, week_start TEXT NOT NULL, calorie_goal INTEGER NOT NULL, calorie_days_goal INTEGER NOT NULL, step_goal INTEGER NOT NULL, step_days_goal INTEGER NOT NULL, exercise_days_goal INTEGER NOT NULL, rest_days_goal INTEGER NOT NULL DEFAULT 2, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, week_start));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS weight_checkins (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, week_start TEXT NOT NULL, date TEXT NOT NULL, weight_kg REAL NOT NULL, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, week_start));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS push_subscriptions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
@@ -64,6 +64,13 @@ export function ensureSchema(): Promise<void> {
       // Add email column (migration for older databases)
       try {
         await db.execute("ALTER TABLE users ADD COLUMN email TEXT");
+      } catch {
+        // Column already exists
+      }
+
+      // Add rest_days_goal column (migration for older databases)
+      try {
+        await db.execute("ALTER TABLE weekly_goals ADD COLUMN rest_days_goal INTEGER NOT NULL DEFAULT 2");
       } catch {
         // Column already exists
       }

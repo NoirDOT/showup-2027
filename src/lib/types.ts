@@ -18,6 +18,7 @@ export type Goals = {
   stepGoal: number;
   stepDaysGoal: number;
   exerciseDaysGoal: number;
+  restDaysGoal: number;
 };
 
 export type WeightEntry = {

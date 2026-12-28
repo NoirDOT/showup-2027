@@ -22,6 +22,7 @@ export async function POST(request: Request) {
   const stepGoal = readInt(body.stepGoal, 500, 100_000);
   const stepDaysGoal = readInt(body.stepDaysGoal, 0, 7);
   const exerciseDaysGoal = readInt(body.exerciseDaysGoal, 0, 7);
+  const restDaysGoal = readInt(body.restDaysGoal, 0, 7);
 
   if (calorieGoal === null) return fail("Calories must be a whole number from 800 to 10,000.");
   if (calorieDaysGoal === null) return fail("Calorie days must be a whole number from 0 to 7.");
@@ -30,19 +31,23 @@ export async function POST(request: Request) {
   if (exerciseDaysGoal === null) {
     return fail("Exercise days must be a whole number from 0 to 7.");
   }
+  if (restDaysGoal === null) {
+    return fail("Rest days must be a whole number from 0 to 7.");
+  }
 
   const weekStart = startOfWeek(date);
   await ensureSchema();
   await db.execute({
     sql: `INSERT INTO weekly_goals
-       (user_id, week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       (user_id, week_start, calorie_goal, calorie_days_goal, step_goal, step_days_goal, exercise_days_goal, rest_days_goal, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (user_id, week_start) DO UPDATE SET
        calorie_goal = excluded.calorie_goal,
        calorie_days_goal = excluded.calorie_days_goal,
        step_goal = excluded.step_goal,
        step_days_goal = excluded.step_days_goal,
        exercise_days_goal = excluded.exercise_days_goal,
+       rest_days_goal = excluded.rest_days_goal,
        updated_at = excluded.updated_at`,
     args: [
       user.id,
@@ -52,6 +57,7 @@ export async function POST(request: Request) {
       stepGoal,
       stepDaysGoal,
       exerciseDaysGoal,
+      restDaysGoal,
       new Date().toISOString(),
     ],
   });

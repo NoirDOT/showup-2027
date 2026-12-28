@@ -1540,13 +1540,13 @@ function buildShareUrl(data: Dashboard): string {
   const { progress, goals } = data;
   const lines = [
     `ONEDAY BETTER 2027 · ${data.user.name} · week of ${formatShortDate(data.weekStart)}`,
-    `Check-ins: ${progress.checkinDays}/7 days`,
-    `Check-in streak: ${data.checkinStreak} days`,
-    `Exercise streak: ${data.exerciseStreak} days`,
-    `Under calorie budget: ${progress.calorieDaysMet}/${goals.calorieDaysGoal} days`,
-    `Step goal hit: ${progress.stepDaysMet}/${goals.stepDaysGoal} days`,
-    `Exercise days: ${progress.exerciseDaysMet}/${goals.exerciseDaysGoal} days`,
-    `Weigh-in: ${progress.weighedIn ? "done" : "not yet"}`,
+    `🔥 ${data.checkinStreak}-day check-in streak · ${data.exerciseStreak}-day exercise streak`,
+    ``,
+    `Check-ins:        ${progress.checkinDays}/7`,
+    `Under calories:   ${progress.calorieDaysMet}/${goals.calorieDaysGoal}`,
+    `Steps hit:        ${progress.stepDaysMet}/${goals.stepDaysGoal}`,
+    `Exercise days:    ${progress.exerciseDaysMet}/${goals.exerciseDaysGoal}`,
+    `Weigh-in:         ${progress.weighedIn ? "done ✓" : "not yet"}`,
   ];
   return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
 }

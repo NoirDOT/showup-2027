@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     for (const sub of subs) {
       const result = await sendNotification(sub.endpoint, { p256dh: sub.p256dh, auth: sub.auth }, {
         title: "ONEDAY BETTER 2027",
-        body: "You have not checked in today. Tap to open.",
+        body: "No check-in yet today. Two taps and you are done.",
         url: "/",
       });
       if ("ok" in result && result.ok === true) sent++;

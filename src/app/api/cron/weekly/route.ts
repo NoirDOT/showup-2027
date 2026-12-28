@@ -49,7 +49,7 @@ export async function GET(request: Request) {
       for (const sub of subs) {
         const r = await sendNotification(sub.endpoint, { p256dh: sub.p256dh, auth: sub.auth }, {
           title: "New week - ONEDAY BETTER 2027",
-          body: `Check-in streak ${dashboard.checkinStreak} days. Open to set this week's goals.`,
+          body: `🔥 ${dashboard.checkinStreak}-day streak. Open to set this week's goals.`,
           url: "/",
         });
         if ("ok" in r && r.ok === true) pushSent++;

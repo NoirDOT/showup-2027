@@ -74,7 +74,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
         </div>
 
         <div className="relative mt-10 lg:my-auto">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-lime">
+          <p className="text-[13px] font-bold uppercase tracking-[0.24em] text-lime">
             33 people. One year.
           </p>
           <h1 className="mt-4 max-w-xl text-[clamp(3rem,8vw,5.4rem)] font-black leading-[0.9] tracking-[-0.06em]">
@@ -94,7 +94,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
           </p>
         </div>
 
-        <div className="relative mt-10 flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold uppercase tracking-[0.18em] text-paper/55">
+        <div className="relative mt-10 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-bold uppercase tracking-[0.18em] text-paper/55">
           <span>No chat</span>
           <span aria-hidden="true">/</span>
           <span>No squads</span>
@@ -107,14 +107,14 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
         <div className="card p-6 sm:p-8">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
+              <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-muted">
                 Members only
               </p>
               <h2 className="mt-1.5 text-3xl font-black tracking-[-0.045em]">
                 {mode === "login" ? "Welcome back." : "Join the squad."}
               </h2>
             </div>
-            <span className="mt-1 rounded-full bg-lime px-3 py-1 text-[11px] font-black">
+            <span className="mt-1 rounded-full bg-lime px-3 py-1 text-[12px] font-black">
               2027
             </span>
             <button
@@ -130,7 +130,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             >
               <span className="dark:hidden">☾</span>
               <span className="hidden dark:inline">☀</span>
-              <span className="text-xs font-bold">Theme</span>
+              <span className="text-sm font-bold">Theme</span>
             </button>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -141,7 +141,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <label className="block">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+              <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
                 Name
               </span>
               <input
@@ -157,7 +157,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             </label>
 
             <label className="block">
-              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+              <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
                 PIN
               </span>
               <input
@@ -179,7 +179,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             {mode === "register" && (
               <>
                 <label className="block">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                  <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
                     Invite code
                   </span>
                   <input
@@ -192,7 +192,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                  <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
                     Email (optional)
                   </span>
                   <input
@@ -231,7 +231,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             </button>
           </form>
 
-          <div className="mt-5 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+          <div className="mt-5 flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
             <span className="h-px flex-1 bg-ink/10" />
             or
             <span className="h-px flex-1 bg-ink/10" />
@@ -245,7 +245,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
           >
             <span>
               <span className="block text-sm font-extrabold">Try the demo</span>
-              <span className="mt-0.5 block text-xs text-muted">
+              <span className="mt-0.5 block text-sm text-muted">
                 Sign in as Maya with PIN 1234
               </span>
             </span>

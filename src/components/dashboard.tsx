@@ -81,11 +81,11 @@ export function DashboardView({
             >
               <span className="dark:hidden">☾</span>
               <span className="hidden dark:inline">☀</span>
-              <span className="text-xs font-bold">Theme</span>
+              <span className="text-sm font-bold">Theme</span>
             </button>
-            <span className="hidden items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1.5 text-xs font-extrabold sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-full border border-ink/10 bg-card px-3 py-1.5 text-sm font-extrabold sm:inline-flex">
               <span
-                className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[9px] text-lime"
+                className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[11px] text-lime"
                 aria-hidden="true"
               >
                 {initials(data.user.name)}
@@ -96,7 +96,7 @@ export function DashboardView({
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+              className="h-9 rounded-full border border-ink/15 px-4 text-sm font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
             >
               {signingOut ? "Signing out..." : "Sign out"}
             </button>
@@ -107,7 +107,7 @@ export function DashboardView({
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-muted">
+            <p className="text-[13px] font-extrabold uppercase tracking-[0.2em] text-muted">
               {formatLongDate(data.date)}
             </p>
             <h1 className="mt-1.5 text-3xl font-black tracking-[-0.05em] sm:text-4xl">
@@ -289,7 +289,7 @@ function StatCard({
         <span className="number text-4xl font-black sm:text-[2.6rem]">{value}</span>
         {unit && <span className={`text-sm font-bold ${mutedClass}`}>{unit}</span>}
       </p>
-      <p className={`mt-1.5 text-[11px] font-semibold leading-snug ${mutedClass}`}>
+      <p className={`mt-1.5 text-[13px] font-semibold leading-snug ${mutedClass}`}>
         {note}
       </p>
     </div>
@@ -346,7 +346,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
           </h2>
         </div>
         <span
-          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
+          className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-black uppercase tracking-[0.1em] ${
             checkedIn ? "bg-lime text-ink" : "bg-paper text-muted"
           }`}
         >
@@ -413,7 +413,7 @@ function DailyCheckinForm({ data, onUpdate, onNotice }: FormProps) {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 border-t border-ink/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-xs text-xs leading-relaxed text-muted">
+          <p className="max-w-xs text-sm leading-relaxed text-muted">
             "We are what we repeatedly do. Excellence, then, is not an act, but a habit." — Aristotle
             Leave a field blank if you did not track it. Saving counts as your
             daily check-in.
@@ -477,11 +477,11 @@ function WeekProgressCard({ data }: { data: Dashboard }) {
             Your scorecard.
           </h2>
         </div>
-        <span className="inline-flex shrink-0 self-start rounded-full border border-ink/10 bg-paper px-3 py-1 text-[11px] font-extrabold">
+        <span className="inline-flex shrink-0 self-start rounded-full border border-ink/10 bg-paper px-3 py-1 text-[13px] font-extrabold">
           {progress.goalsMet} of 4 goals hit
         </span>
       </div>
-      <p className="mt-2 text-xs italic text-muted">
+      <p className="mt-2 text-sm italic text-muted">
         "It is not about perfect. It is about effort, and showing up." — Unknown
       </p>
 
@@ -566,7 +566,7 @@ function DayDot({ day }: { day: WeekDay }) {
   return (
     <div className="text-center">
       <p
-        className={`text-[10px] font-extrabold uppercase ${
+        className={`text-[12px] font-extrabold uppercase ${
           day.isToday ? "text-ink" : "text-muted"
         }`}
       >
@@ -576,7 +576,7 @@ function DayDot({ day }: { day: WeekDay }) {
         aria-label={`${day.weekday} ${day.day}: ${
           day.checkedIn ? "checked in" : day.isFuture ? "upcoming" : "not checked in"
         }`}
-        className={`number mx-auto mt-1.5 grid h-9 w-9 place-items-center rounded-full border-2 text-xs font-black ${circleClass}`}
+        className={`number mx-auto mt-1.5 grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-black ${circleClass}`}
       >
         {day.checkedIn ? "✓" : day.day}
       </div>
@@ -630,7 +630,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
     <section className="rounded-[1.5rem] border border-ink bg-ink p-5 text-paper shadow-[0_18px_40px_-30px_rgba(23,32,25,0.55)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-paper/60">
+          <p className="text-[13px] font-extrabold uppercase tracking-[0.1em] text-paper/60">
             Weekly weigh-in
           </p>
           <h2 className="mt-1.5 text-2xl font-black tracking-[-0.04em] text-paper">
@@ -638,7 +638,7 @@ function WeightCard({ data, onUpdate, onNotice }: FormProps) {
           </h2>
         </div>
         <span
-          className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${
+          className={`shrink-0 rounded-full px-3 py-1 text-[12px] font-black uppercase tracking-[0.1em] ${
             logged
               ? "bg-lime text-ink"
               : "border border-paper/25 text-paper/70"
@@ -844,7 +844,7 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
           </label>
         </div>
 
-        <p className="mt-3 text-[11px] font-semibold leading-relaxed text-muted">
+        <p className="mt-3 text-[13px] font-semibold leading-relaxed text-muted">
           The weekly weigh-in is always once a week. Set a day target to 0 to turn
           that goal off.
         </p>
@@ -875,7 +875,7 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
             and streaks. Chat stays in WhatsApp.
           </p>
         </div>
-        <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold text-lime sm:self-auto">
+        <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-lime sm:self-auto">
           {inToday} of {data.memberCount} in today
         </span>
       </div>
@@ -890,7 +890,7 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
           >
             <span
               aria-hidden="true"
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xs font-black ${
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black ${
                 member.checkedInToday
                   ? "bg-ink text-lime"
                   : "border border-ink/10 bg-paper text-muted"
@@ -903,13 +903,13 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
               <div className="flex flex-wrap items-center gap-2">
                 <p className="truncate text-sm font-extrabold">{member.name}</p>
                 {member.isMe && (
-                  <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-lime">
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
                     You
                   </span>
                 )}
               </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold">
                 {member.checkedInToday ? (
                   <>
                     <span className="text-forest">Checked in</span>
@@ -931,12 +931,12 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
             </div>
 
             <div className="shrink-0 text-right">
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">
+              <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
                 Check-in
               </p>
               <p className="number mt-0.5 text-xl font-black leading-none">
                 {member.checkinStreak}
-                <span className="ml-1 text-[10px] font-bold tracking-normal text-muted">
+                <span className="ml-1 text-[12px] font-bold tracking-normal text-muted">
                   {member.checkinStreak === 1 ? "day" : "days"}
                 </span>
               </p>
@@ -982,7 +982,7 @@ function WeightTrendCard() {
   return (
     <section className="card p-5 sm:p-6">
       <p className="eyebrow">Weight trend</p>
-      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Your last weeks.</h2>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Your last weeks.</h2>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="mt-4 h-20 w-full"
@@ -1049,7 +1049,7 @@ function StreakFreezeCard({ data, onUpdate, onNotice }: { data: Dashboard; onUpd
           type="button"
           onClick={handleFreeze}
           disabled={busy}
-          className="mt-3 h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+          className="mt-3 h-9 rounded-full bg-ink px-4 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
         >
           Freeze yesterday
         </button>
@@ -1075,12 +1075,12 @@ function MilestoneBadges({ data }: { data: Dashboard }) {
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <p className="eyebrow">Milestones</p>
-      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Badges earned.</h2>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Badges earned.</h2>
       <div className="mt-4 flex flex-wrap gap-2">
         {badges.map((badge) => (
           <span
             key={badge}
-            className="rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-ink"
+            className="rounded-full bg-lime px-3 py-1 text-sm font-extrabold text-ink"
           >
             {badge}
           </span>
@@ -1179,7 +1179,7 @@ function ProfilePhotoCard() {
         {photo ? (
           <img src={photo} alt="Profile" className="h-16 w-16 rounded-full object-cover" />
         ) : (
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-ink text-lime text-xs font-black">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-ink text-lime text-sm font-black">
             ?
           </div>
         )}
@@ -1188,7 +1188,7 @@ function ProfilePhotoCard() {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+            className="h-9 rounded-full bg-ink px-4 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
           >
             {busy ? "Saving..." : "Upload"}
           </button>
@@ -1196,7 +1196,7 @@ function ProfilePhotoCard() {
             type="button"
             onClick={handleRemove}
             disabled={busy || !photo}
-            className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+            className="h-9 rounded-full border border-ink/15 px-4 text-sm font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
           >
             Remove
           </button>
@@ -1225,7 +1225,7 @@ function WeeklyChallengeCard({ data }: { data: Dashboard }) {
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <p className="eyebrow">Weekly challenge</p>
-      <h2 className="mt-1 text-xl font-black tracking-[-0.04em]">Most steps this week</h2>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">Most steps this week</h2>
       <div className="mt-4 space-y-2">
         {sorted.map((m, i) => (
           <div
@@ -1268,7 +1268,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
               <span className="number text-lg font-black text-muted">#{i + 1}</span>
               <span className="text-sm font-extrabold">{m.name}</span>
               {m.isMe && (
-                <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-lime">
+                <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
                   You
                 </span>
               )}
@@ -1354,7 +1354,7 @@ function RemindersCard() {
           type="button"
           onClick={enable}
           disabled={busy || status === "enabled"}
-          className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+          className="h-9 rounded-full bg-ink px-4 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
         >
           {busy ? "Working..." : status === "enabled" ? "Enabled" : "Enable"}
         </button>
@@ -1363,14 +1363,14 @@ function RemindersCard() {
             type="button"
             onClick={disable}
             disabled={busy}
-            className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+            className="h-9 rounded-full border border-ink/15 px-4 text-sm font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
           >
             Disable
           </button>
         )}
       </div>
       {status === "error" && (
-        <p className="mt-2 text-xs font-bold text-coral">
+        <p className="mt-2 text-sm font-bold text-coral">
           Could not enable reminders. Check browser permissions.
         </p>
       )}
@@ -1447,13 +1447,13 @@ function WeeklySummaryCard() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="h-9 flex-1 rounded-xl border-2 border-ink/10 bg-paper/60 px-3 text-xs font-bold outline-none focus:border-ink"
+          className="h-9 flex-1 rounded-xl border-2 border-ink/10 bg-paper/60 px-3 text-sm font-bold outline-none focus:border-ink"
         />
         <button
           type="button"
           onClick={saveEmail}
           disabled={busy}
-          className="h-9 rounded-full border border-ink/15 px-4 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
+          className="h-9 rounded-full border border-ink/15 px-4 text-sm font-extrabold text-ink transition hover:border-ink hover:bg-card disabled:cursor-wait disabled:opacity-60"
         >
           Save email
         </button>
@@ -1461,7 +1461,7 @@ function WeeklySummaryCard() {
           type="button"
           onClick={sendSummary}
           disabled={busy}
-          className="h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+          className="h-9 rounded-full bg-ink px-4 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
         >
           Send now
         </button>
@@ -1502,7 +1502,7 @@ function PwaInstallPrompt() {
           await prompt.userChoice;
           setPrompt(null);
         }}
-        className="mt-3 h-9 rounded-full bg-ink px-4 text-xs font-extrabold text-paper transition hover:bg-forest"
+        className="mt-3 h-9 rounded-full bg-ink px-4 text-sm font-extrabold text-paper transition hover:bg-forest"
       >
         Install
       </button>
@@ -1530,7 +1530,7 @@ function ToolsSection() {
       <div className="mt-4 flex flex-wrap gap-3">
         <a
           href="/api/export"
-          className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink bg-card px-5 text-xs font-extrabold text-ink transition hover:bg-ink hover:text-paper"
+          className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink bg-card px-5 text-sm font-extrabold text-ink transition hover:bg-ink hover:text-paper"
         >
           Export my data (CSV)
         </a>
@@ -1539,7 +1539,7 @@ function ToolsSection() {
             href="/admin"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink/15 px-5 text-xs font-extrabold text-ink transition hover:border-ink hover:bg-card"
+            className="inline-flex h-10 items-center justify-center rounded-full border-2 border-ink/15 px-5 text-sm font-extrabold text-ink transition hover:border-ink hover:bg-card"
           >
             Admin view
           </a>

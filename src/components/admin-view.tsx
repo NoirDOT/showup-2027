@@ -149,7 +149,7 @@ export function AdminView() {
 
         <div className="mt-6 rounded-2xl border border-ink/10 bg-card p-4">
           <p className="text-sm font-extrabold">Send a squad message</p>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-sm text-muted">
             Sends a push notification and shows a banner in the app.
           </p>
           <textarea
@@ -163,7 +163,7 @@ export function AdminView() {
               type="button"
               onClick={handleBroadcast}
               disabled={broadcastBusy || !code}
-              className="h-10 rounded-full bg-ink px-5 text-xs font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+              className="h-10 rounded-full bg-ink px-5 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
             >
               {broadcastBusy ? "Sending..." : "Send broadcast"}
             </button>
@@ -171,13 +171,13 @@ export function AdminView() {
               type="button"
               onClick={handleExport}
               disabled={!code}
-              className="h-10 rounded-full border-2 border-ink bg-card px-5 text-xs font-extrabold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
+              className="h-10 rounded-full border-2 border-ink bg-card px-5 text-sm font-extrabold text-ink transition hover:bg-ink hover:text-paper disabled:cursor-wait disabled:opacity-60"
             >
               Export squad data (CSV)
             </button>
           </div>
           {broadcastNotice && (
-            <p className="mt-2 text-xs font-bold text-muted">{broadcastNotice}</p>
+            <p className="mt-2 text-sm font-bold text-muted">{broadcastNotice}</p>
           )}
         </div>
 
@@ -200,7 +200,7 @@ export function AdminView() {
                   className="flex items-center justify-between rounded-2xl border border-ink/10 bg-card px-4 py-3"
                 >
                   <span className="text-sm font-extrabold">{m.name}</span>
-                  <span className="text-xs font-bold text-muted">
+                  <span className="text-sm font-bold text-muted">
                     Last check-in: {m.lastCheckin ?? "never"}
                   </span>
                 </div>
@@ -219,7 +219,7 @@ export function AdminView() {
                   }`}
                 >
                   <span className="text-sm font-extrabold">{m.name}</span>
-                  <span className="text-xs font-bold text-muted">
+                  <span className="text-sm font-bold text-muted">
                     {m.checkedInToday ? "Checked in" : "Not yet"}
                   </span>
                 </div>

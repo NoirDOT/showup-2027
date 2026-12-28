@@ -8,8 +8,25 @@ const globalForDatabase = globalThis as unknown as {
 };
 
 function createDatabase(): Client {
-  const url = process.env.TURSO_DATABASE_URL || "file:./data/showup.db";
+  let url = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
+
+  if (!url) {
+    // Local dev fallback. On Vercel/serverless without Turso configured,
+    // use a writable temp path so the build does not crash, but data will
+    // not persist. Set TURSO_DATABASE_URL + TURSO_AUTH_TOKEN for real data.
+    if (process.env.VERCEL) {
+      url = "file:/tmp/showup.db";
+    } else {
+      try {
+        const fs = require("node:fs");
+        if (!fs.existsSync("./data")) fs.mkdirSync("./data", { recursive: true });
+      } catch {
+        // ignore
+      }
+      url = "file:./data/showup.db";
+    }
+  }
 
   const client = createClient({
     url,

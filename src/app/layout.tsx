@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "ONEDAY BETTER 2027",
   description:
     "A small-group fitness accountability app with daily check-ins, weekly goals and streaks.",
-  icons: { icon: "/logo.jpg" },
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

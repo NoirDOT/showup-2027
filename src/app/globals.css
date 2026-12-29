@@ -122,10 +122,16 @@ html.dark .paper-grid {
   font-feature-settings: "tnum";
   letter-spacing: normal;
 }
-.text-[10px] {
-  font-size: 11px;
+.text-\[9px\] {
+  font-size: 12px;
 }
-.text-[11px] {
+.text-\[10px\] {
+  font-size: 12px;
+}
+.text-\[11px\] {
+  font-size: 13px;
+}
+.text-\[12px\] {
   font-size: 13px;
 }
 
@@ -146,7 +152,7 @@ html.dark .paper-grid {
   border: 1px solid #3f3f3f;
   background: #f5f5f5;
   color: #1a1a1a;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;

@@ -16,8 +16,8 @@ export function Logo({ light = false }: { light?: boolean }) {
           ONEDAY BETTER
         </span>
         <span
-          className={`mt-1 block text-[9px] font-bold tracking-[0.3em] ${
-            light ? "text-paper/60" : "text-muted"
+          className={`mt-1 block text-[13px] leading-none font-bold tracking-[0.22em] ${
+            light ? "text-paper/70" : "text-muted"
           }`}
         >
           2027

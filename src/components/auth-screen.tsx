@@ -19,7 +19,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
   const [inviteCode, setInviteCode] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"form" | "demo" | null>(null);
+  const [busy, setBusy] = useState<"form" | null>(null);
 
   function switchMode(nextMode: Mode) {
     setMode(nextMode);
@@ -58,13 +58,6 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
     setBusy(null);
   }
 
-  async function handleDemo() {
-    setError(null);
-    setBusy("demo");
-    await signIn({ name: "Maya", pin: "1234" }, "/api/auth/login");
-    setBusy(null);
-  }
-
   return (
     <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-5 p-4 sm:p-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
       <section className="relative flex flex-col overflow-hidden rounded-[2rem] bg-ink px-6 py-7 text-paper sm:px-10 sm:py-10 lg:min-h-[680px]">
@@ -85,8 +78,8 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
             Together.
           </h1>
                       <p className="mt-5 max-w-md text-[15px] leading-relaxed text-paper/75">
-            Daily check-ins, steps, calories and one weigh-in a week. The squad
-            chat stays on WhatsApp. This is where the week lives.
+            Daily check-ins, steps, calories and one weigh-in a week. Make a
+            squad with friends. This is where the week lives.
           </p>
           <p className="mt-4 max-w-md text-sm italic text-paper/60">
             "Discipline is choosing between what you want now and what you want most."
@@ -97,7 +90,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
         <div className="relative mt-10 flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-bold uppercase tracking-[0.18em] text-paper/55">
           <span>No chat</span>
           <span aria-hidden="true">/</span>
-          <span>No squads</span>
+          <span>Squads</span>
           <span aria-hidden="true">/</span>
           <span>Just show up</span>
         </div>
@@ -230,29 +223,6 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
                   : "Join the squad"}
             </button>
           </form>
-
-          <div className="mt-5 flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
-            <span className="h-px flex-1 bg-ink/10" />
-            or
-            <span className="h-px flex-1 bg-ink/10" />
-          </div>
-
-          <button
-            type="button"
-            onClick={handleDemo}
-            disabled={busy !== null}
-            className="mt-5 flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 py-3 text-left transition hover:border-ink disabled:cursor-wait disabled:opacity-60"
-          >
-            <span>
-              <span className="block text-sm font-extrabold">Try the demo</span>
-              <span className="mt-0.5 block text-sm text-muted">
-                Sign in as Maya with PIN 1234
-              </span>
-            </span>
-            <span aria-hidden="true" className="text-lg font-black">
-              →
-            </span>
-          </button>
 
           <p className="mt-6 text-center text-sm text-muted">
             {mode === "login" ? "New here?" : "Already have an account?"}{" "}

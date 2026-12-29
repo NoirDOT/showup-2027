@@ -13,6 +13,7 @@ export async function POST(request: Request) {
   const name = readName(body.name);
   const pin = readPin(body.pin);
   const inviteCode = readText(body.inviteCode, 1, 80);
+  const nickname = readText(body.nickname, 2, 20);
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const timezone =
     typeof body.timezone === "string" && body.timezone.trim()
@@ -20,7 +21,10 @@ export async function POST(request: Request) {
       : "UTC";
 
   if (!name) return fail("Use a name with 2 to 30 letters or numbers.");
-  if (!pin) return fail("Your PIN must be 4 to 8 digits.");
+  if (!pin) return fail("Your PIN must be 6 digits.");
+  if (body.nickname && typeof body.nickname === "string" && body.nickname.trim() && !nickname) {
+    return fail("Nickname must be 2 to 20 letters or numbers.");
+  }
   if (!inviteCode) return fail("Enter the invite code.");
 
   const expectedCode = process.env.INVITE_CODE || "SHOWUP2027";
@@ -41,11 +45,15 @@ export async function POST(request: Request) {
 
   const pinHash = await bcrypt.hash(pin, 10);
   const insertResult = await db.execute({
-    sql: "INSERT INTO users (name, name_key, pin_hash, email, timezone) VALUES (?, ?, ?, ?, ?)",
-    args: [name, nameKey, pinHash, email || null, timezone],
+    sql: "INSERT INTO users (name, name_key, pin_hash, email, timezone, nickname) VALUES (?, ?, ?, ?, ?, ?)",
+    args: [name, nameKey, pinHash, email || null, timezone, nickname ?? null],
   });
 
-  const user = { id: Number(insertResult.lastInsertRowid), name };
+  const user = {
+    id: Number(insertResult.lastInsertRowid),
+    name,
+    nickname: nickname ?? null,
+  };
   await createSession(user.id);
   return Response.json(getDashboard(user, resolveClientDate(body.date)));
 }

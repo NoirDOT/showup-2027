@@ -93,6 +93,13 @@ export function ensureSchema(): Promise<void> {
         // Column already exists
       }
 
+      // Add nickname column (migration for older databases)
+      try {
+        await db.execute("ALTER TABLE users ADD COLUMN nickname TEXT");
+      } catch {
+        // Column already exists
+      }
+
       // Seed demo data after schema is ready
       await seedDemoData(db);
     })();

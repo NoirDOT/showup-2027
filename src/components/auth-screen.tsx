@@ -16,6 +16,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
+  const [nickname, setNickname] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +48,7 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
       mode === "register"
         ? {
             name,
+            nickname,
             pin,
             inviteCode,
             email,
@@ -156,21 +158,34 @@ export function AuthScreen({ onSignedIn }: AuthScreenProps) {
               <input
                 value={pin}
                 onChange={(event) =>
-                  setPin(event.target.value.replace(/\D/g, "").slice(0, 8))
+                  setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 required
                 type="password"
                 inputMode="numeric"
-                minLength={4}
-                maxLength={8}
+                minLength={6}
+                maxLength={6}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder="4 to 8 digits"
+                placeholder="6 digits"
                 className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold tracking-[0.2em] outline-none transition placeholder:tracking-normal placeholder:text-ink/30 focus:border-ink focus:bg-card"
               />
             </label>
 
             {mode === "register" && (
               <>
+                <label className="block">
+                  <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
+                    Nickname (optional)
+                  </span>
+                  <input
+                    value={nickname}
+                    onChange={(event) => setNickname(event.target.value)}
+                    maxLength={20}
+                    autoComplete="nickname"
+                    placeholder="Helps tell you apart, e.g. Jay"
+                    className="mt-1.5 h-12 w-full rounded-2xl border-2 border-ink/10 bg-paper/60 px-4 text-[15px] font-semibold outline-none transition placeholder:text-ink/30 focus:border-ink focus:bg-card"
+                  />
+                </label>
                 <label className="block">
                   <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
                     Invite code

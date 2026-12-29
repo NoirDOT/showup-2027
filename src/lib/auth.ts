@@ -10,6 +10,7 @@ const SESSION_DAYS = 30;
 type SessionRow = {
   id: number;
   name: string;
+  nickname: string | null;
   expires_at: string;
 };
 
@@ -56,7 +57,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   await ensureSchema();
   const result = await db.execute({
-    sql: `SELECT u.id, u.name, s.expires_at
+    sql: `SELECT u.id, u.name, u.nickname, s.expires_at
            FROM sessions s
            JOIN users u ON u.id = s.user_id
            WHERE s.token_hash = ?`,
@@ -70,7 +71,11 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     return null;
   }
 
-  return { id: Number(row.id), name: String(row.name) };
+  return {
+    id: Number(row.id),
+    name: String(row.name),
+    nickname: row.nickname ? String(row.nickname) : null,
+  };
 }
 
 export async function destroySession(): Promise<void> {

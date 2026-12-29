@@ -13,7 +13,7 @@ export function readName(value: unknown): string | null {
 }
 
 export function readPin(value: unknown): string | null {
-  if (typeof value !== "string" || !/^\d{4,8}$/.test(value)) return null;
+  if (typeof value !== "string" || !/^\d{6}$/.test(value)) return null;
   return value;
 }
 

@@ -54,6 +54,7 @@ type WeightRow = {
 type UserRow = {
   id: number;
   name: string;
+  nickname: string | null;
 };
 
 type TodayRow = {
@@ -259,7 +260,7 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
     checkinDates.set(userId, set);
   }
 
-  const usersResult = await db.execute("SELECT id, name FROM users ORDER BY name COLLATE NOCASE");
+  const usersResult = await db.execute("SELECT id, name, nickname FROM users ORDER BY name COLLATE NOCASE");
   const users = usersResult.rows as unknown as UserRow[];
 
   const squadRowsResult = await db.execute({
@@ -317,6 +318,7 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
     members.push({
       id: memberId,
       name: String(member.name),
+      nickname: member.nickname ? String(member.nickname) : null,
       isMe: memberId === user.id,
       checkedInToday: Boolean(todayEntry),
       stepsGoalMetToday:

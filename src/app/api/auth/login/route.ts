@@ -14,6 +14,7 @@ import { readName, readPin } from "@/lib/validation";
 type LoginRow = {
   id: number;
   name: string;
+  nickname: string | null;
   pin_hash: string;
 };
 
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
 
   const name = readName(body.name);
   const pin = readPin(body.pin);
-  if (!name || !pin) return fail("Enter your name and your 4 to 8 digit PIN.");
+  if (!name || !pin) return fail("Enter your name and your 6-digit PIN.");
 
   const nameKey = name.toLowerCase();
   if (isLoginLocked(nameKey)) {
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
 
   await ensureSchema();
   const rowResult = await db.execute({
-    sql: "SELECT id, name, pin_hash FROM users WHERE name_key = ?",
+    sql: "SELECT id, name, nickname, pin_hash FROM users WHERE name_key = ?",
     args: [nameKey],
   });
 
@@ -45,7 +46,11 @@ export async function POST(request: Request) {
   }
 
   clearLoginFailures(nameKey);
-  const user = { id: Number(row.id), name: String(row.name) };
+  const user = {
+    id: Number(row.id),
+    name: String(row.name),
+    nickname: row.nickname ? String(row.nickname) : null,
+  };
   await createSession(user.id);
   return Response.json(await getDashboard(user, resolveClientDate(body.date)));
 }

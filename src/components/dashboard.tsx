@@ -91,6 +91,9 @@ export function DashboardView({
                 {initials(data.user.name)}
               </span>
               {data.user.name}
+              {data.user.nickname && (
+                <span className="text-muted">({data.user.nickname})</span>
+              )}
             </span>
             <button
               type="button"
@@ -1036,7 +1039,12 @@ function MemberRow({ member }: { member: Member }) {
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate text-sm font-extrabold">{member.name}</p>
+          <p className="truncate text-sm font-extrabold">
+            {member.name}
+            {member.nickname && (
+              <span className="font-bold text-muted"> ({member.nickname})</span>
+            )}
+          </p>
           {member.isMe && (
             <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
               You

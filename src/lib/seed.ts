@@ -104,7 +104,7 @@ export async function seedDemoData(db: Client): Promise<void> {
   if (Number(existing.count) > 0) return;
 
   const today = serverToday();
-  const demoPinHash = bcrypt.hashSync("1234", 10);
+  const demoPinHash = bcrypt.hashSync("123456", 10);
 
   const tx = await db.transaction();
   try {

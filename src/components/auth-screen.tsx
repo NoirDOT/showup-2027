@@ -10,14 +10,16 @@ type Mode = "login" | "register";
 
 type AuthScreenProps = {
   onSignedIn: (dashboard: Dashboard) => void;
+  initialInviteCode?: string;
 };
 
-export function AuthScreen({ onSignedIn }: AuthScreenProps) {
-  const [mode, setMode] = useState<Mode>("login");
+export function AuthScreen({ onSignedIn, initialInviteCode }: AuthScreenProps) {
+  const presetInvite = initialInviteCode?.trim() ?? "";
+  const [mode, setMode] = useState<Mode>(presetInvite ? "register" : "login");
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [nickname, setNickname] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
+  const [inviteCode, setInviteCode] = useState(presetInvite);
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<"form" | null>(null);

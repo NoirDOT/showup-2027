@@ -14,11 +14,26 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.json",
+  metadataBase: new URL("https://onedaybetter2027.vercel.app"),
   openGraph: {
     title: "ONEDAY BETTER 2027",
     description:
       "A small-squad fitness accountability app with daily check-ins, weekly goals and streaks.",
-    images: [{ url: "/logo.png", width: 256, height: 256 }],
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "ONEDAY BETTER 2027 — Show up. Every day. Together.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ONEDAY BETTER 2027",
+    description:
+      "A small-squad fitness accountability app with daily check-ins, weekly goals and streaks.",
+    images: ["/og.png"],
   },
 };
 

@@ -14,11 +14,15 @@ type View =
 
 export function ShowUpApp() {
   const [view, setView] = useState<View>({ kind: "loading" });
+  const [inviteCode, setInviteCode] = useState("");
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
+      const params = new URLSearchParams(window.location.search);
+      const invite = params.get("invite")?.trim() ?? "";
+      if (!cancelled) setInviteCode(invite);
       try {
         const response = await fetch(`/api/me?date=${todayInLocalTime()}`, {
           cache: "no-store",
@@ -54,6 +58,7 @@ export function ShowUpApp() {
   if (view.kind === "auth") {
     return (
       <AuthScreen
+        initialInviteCode={inviteCode}
         onSignedIn={(data) => setView({ kind: "app", data })}
       />
     );

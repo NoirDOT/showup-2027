@@ -262,6 +262,24 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
   const usersResult = await db.execute("SELECT id, name FROM users ORDER BY name COLLATE NOCASE");
   const users = usersResult.rows as unknown as UserRow[];
 
+  const squadRowsResult = await db.execute({
+    sql: `SELECT sm.user_id, s.id AS squad_id, s.name AS squad_name, s.code AS squad_code
+           FROM squad_members sm
+           JOIN squads s ON s.id = sm.squad_id`,
+  });
+  const squadByUser = new Map<
+    number,
+    { id: number; name: string; code: string }
+  >();
+  for (const row of squadRowsResult.rows) {
+    const r = row as any;
+    squadByUser.set(Number(r.user_id), {
+      id: Number(r.squad_id),
+      name: String(r.squad_name),
+      code: String(r.squad_code),
+    });
+  }
+
   const weekAllResult = await db.execute({
     sql: `SELECT user_id FROM daily_checkins WHERE date >= ? AND date <= ?`,
     args: [weekStart, weekEnd],
@@ -310,6 +328,8 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
       exerciseStreak: streakLength(exerciseDates.get(memberId) ?? new Set(), date),
       weeklyCheckins: weeklyCheckinsByUser.get(memberId) ?? 0,
       weeklySteps: weeklyStepsByUser.get(memberId) ?? 0,
+      squadId: squadByUser.get(memberId)?.id ?? null,
+      squadName: squadByUser.get(memberId)?.name ?? null,
     });
   }
 
@@ -319,6 +339,16 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
     if (a.exerciseStreak !== b.exerciseStreak) return b.exerciseStreak - a.exerciseStreak;
     return a.name.localeCompare(b.name);
   });
+
+  const mySquad = squadByUser.get(user.id);
+  const squad = mySquad
+    ? {
+        id: mySquad.id,
+        name: mySquad.name,
+        code: mySquad.code,
+        memberCount: members.filter((m) => m.squadId === mySquad.id).length,
+      }
+    : null;
 
   return {
     user,
@@ -340,6 +370,7 @@ export async function getDashboard(user: SessionUser, date: string): Promise<Das
     days,
     members,
     memberCount: users.length,
+    squad,
     streakFreezesUsed: freezesUsed,
     streakFreezesAllowed: 1,
   };

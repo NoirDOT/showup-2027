@@ -58,6 +58,15 @@ export type Member = {
   exerciseStreak: number;
   weeklyCheckins: number;
   weeklySteps: number;
+  squadId: number | null;
+  squadName: string | null;
+};
+
+export type SquadInfo = {
+  id: number;
+  name: string;
+  code: string;
+  memberCount: number;
 };
 
 export type Dashboard = {
@@ -73,6 +82,7 @@ export type Dashboard = {
   days: WeekDay[];
   members: Member[];
   memberCount: number;
+  squad: SquadInfo | null;
   streakFreezesUsed: number;
   streakFreezesAllowed: number;
 };

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatNumber, initials, postJson, syncOfflineCheckins } from "@/lib/client";
 import { formatLongDate, formatShortDate } from "@/lib/date";
-import type { Dashboard, WeekDay } from "@/lib/types";
+import type { Dashboard, Member, WeekDay } from "@/lib/types";
 import { Logo } from "./logo";
 
 type Notice = { kind: "ok" | "error"; text: string } | null;
@@ -197,6 +197,8 @@ export function DashboardView({
 
         <MilestoneBadges data={data} />
 
+        <SquadCard data={data} onUpdate={setData} onNotice={setNotice} />
+
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
             <DailyCheckinForm
@@ -230,6 +232,8 @@ export function DashboardView({
         </div>
 
         <SquadBoard data={data} inToday={inToday} />
+
+        <MySquadBoard data={data} />
 
         <StreakFreezeCard data={data} onUpdate={setData} onNotice={setNotice} />
 
@@ -865,21 +869,245 @@ function WeeklyGoalsForm({ data, onUpdate, onNotice }: FormProps) {
   );
 }
 
+function SquadCard({ data, onUpdate, onNotice }: FormProps) {
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState<"create" | "join" | "leave" | null>(null);
+
+  async function send(
+    action: "create" | "join" | "leave",
+    extra: Record<string, unknown> = {},
+  ) {
+    setBusy(action);
+    const result = await postJson("/api/squad", {
+      action,
+      date: data.date,
+      ...extra,
+    });
+    setBusy(null);
+    if (!result.ok) {
+      onNotice({ kind: "error", text: result.error });
+      return;
+    }
+    onUpdate(result.data);
+    if (action === "create") {
+      setName("");
+      onNotice({ kind: "ok", text: "Squad created. Share the code so others can join." });
+    } else if (action === "join") {
+      setCode("");
+      onNotice({ kind: "ok", text: `You joined ${result.data.squad?.name ?? "the squad"}.` });
+    } else {
+      onNotice({ kind: "ok", text: "You left your squad." });
+    }
+  }
+
+  async function copyCode() {
+    if (!data.squad) return;
+    try {
+      await navigator.clipboard.writeText(data.squad.code);
+      onNotice({ kind: "ok", text: "Squad code copied." });
+    } catch {
+      onNotice({ kind: "error", text: "Could not copy. Select the code and copy it." });
+    }
+  }
+
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Squads</p>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+        {data.squad ? data.squad.name : "Create or join a squad"}
+      </h2>
+      <p className="mt-2 text-sm italic text-muted">
+        "Teamwork makes the dream work."
+      </p>
+
+      {data.squad ? (
+        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold text-muted">
+              You are in this squad. {data.squad.memberCount}{" "}
+              {data.squad.memberCount === 1 ? "member" : "members"}.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span className="rounded-xl border-2 border-ink/10 bg-paper px-3 py-1.5 text-lg font-black tracking-[0.2em]">
+                {data.squad.code}
+              </span>
+              <button
+                type="button"
+                onClick={copyCode}
+                className="h-9 rounded-full border border-ink/15 px-4 text-sm font-extrabold transition hover:border-ink hover:bg-paper"
+              >
+                Copy code
+              </button>
+            </div>
+            <p className="mt-2 text-[13px] font-semibold text-muted">
+              Share this code with friends so they can join your squad.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => send("leave")}
+            disabled={busy !== null}
+            className="h-11 shrink-0 self-start rounded-full border border-ink/15 px-5 text-sm font-extrabold text-muted transition hover:border-coral hover:text-coral disabled:cursor-wait disabled:opacity-60 sm:self-auto"
+          >
+            {busy === "leave" ? "Leaving..." : "Leave squad"}
+          </button>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              send("create", { name });
+            }}
+            className="rounded-2xl border border-ink/10 bg-paper/40 p-4"
+          >
+            <label className="block text-sm font-extrabold" htmlFor="squad-name">
+              Create a squad
+            </label>
+            <input
+              id="squad-name"
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Squad name"
+              maxLength={40}
+              className={SMALL_INPUT}
+            />
+            <button
+              type="submit"
+              disabled={busy !== null || name.trim().length < 2}
+              className="mt-3 h-10 rounded-full bg-ink px-5 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+            >
+              {busy === "create" ? "Creating..." : "Create squad"}
+            </button>
+          </form>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              send("join", { code });
+            }}
+            className="rounded-2xl border border-ink/10 bg-paper/40 p-4"
+          >
+            <label className="block text-sm font-extrabold" htmlFor="squad-code">
+              Join a squad
+            </label>
+            <input
+              id="squad-code"
+              type="text"
+              value={code}
+              onChange={(event) => setCode(event.target.value.toUpperCase())}
+              placeholder="Squad code"
+              maxLength={12}
+              className={`${SMALL_INPUT} tracking-[0.2em] uppercase`}
+            />
+            <button
+              type="submit"
+              disabled={busy !== null || code.trim().length < 4}
+              className="mt-3 h-10 rounded-full bg-ink px-5 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+            >
+              {busy === "join" ? "Joining..." : "Join squad"}
+            </button>
+          </form>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MemberRow({ member }: { member: Member }) {
+  return (
+    <div
+      className={`flex items-center gap-3 border-b border-ink/8 py-3 ${
+        member.isMe ? "-mx-3 rounded-2xl border-transparent bg-lime/35 px-3" : ""
+      }`}
+    >
+      <span
+        aria-hidden="true"
+        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black ${
+          member.checkedInToday
+            ? "bg-ink text-lime"
+            : "border border-ink/10 bg-paper text-muted"
+        }`}
+      >
+        {initials(member.name)}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="truncate text-sm font-extrabold">{member.name}</p>
+          {member.isMe && (
+            <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
+              You
+            </span>
+          )}
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+              member.squadName
+                ? "border border-ink/15 bg-paper text-ink"
+                : "border border-dashed border-ink/15 text-muted"
+            }`}
+          >
+            {member.squadName ?? "No squad"}
+          </span>
+        </div>
+
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold">
+          {member.checkedInToday ? (
+            <>
+              <span className="text-forest">Checked in</span>
+              {member.stepsGoalMetToday && (
+                <span className="rounded-full bg-forest/10 px-2 py-0.5 text-forest">
+                  Steps goal ✓
+                </span>
+              )}
+              {member.exercisedToday && (
+                <span className="rounded-full bg-coral/15 px-2 py-0.5 text-coral">
+                  Exercise ✓
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="text-muted">Not yet today</span>
+          )}
+        </div>
+      </div>
+
+      <div className="shrink-0 text-right">
+        <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
+          Check-in
+        </p>
+        <p className="number mt-0.5 text-xl font-black leading-none">
+          {member.checkinStreak}
+          <span className="ml-1 text-[12px] font-bold tracking-normal text-muted">
+            {member.checkinStreak === 1 ? "day" : "days"}
+          </span>
+        </p>
+        <p className="mt-1 text-[12px] font-semibold text-muted">
+          Exercise: {member.exerciseStreak}{" "}
+          {member.exerciseStreak === 1 ? "day" : "days"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
   return (
     <section className="card mt-6 p-5 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow">The squad</p>
+          <p className="eyebrow">Overall rankings</p>
           <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
             Who showed up today?
           </h2>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-            No calories or body weight here. Only check-ins, step goals, exercise
-            and streaks.
+            Everyone on ONEDAY BETTER 2027. Each person shows their squad next
+            to their name. No calories or body weight here.
           </p>
           <p className="mt-2 text-sm italic text-muted">
-            "Together we rise." — Unknown
+            "Together we rise."
           </p>
         </div>
         <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-lime sm:self-auto">
@@ -889,70 +1117,39 @@ function SquadBoard({ data, inToday }: { data: Dashboard; inToday: number }) {
 
       <div className="mt-5 grid gap-x-8 md:grid-cols-2">
         {data.members.map((member) => (
-          <div
-            key={member.id}
-            className={`flex items-center gap-3 border-b border-ink/8 py-3 ${
-              member.isMe ? "-mx-3 rounded-2xl border-transparent bg-lime/35 px-3" : ""
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black ${
-                member.checkedInToday
-                  ? "bg-ink text-lime"
-                  : "border border-ink/10 bg-paper text-muted"
-              }`}
-            >
-              {initials(member.name)}
-            </span>
+          <MemberRow key={member.id} member={member} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate text-sm font-extrabold">{member.name}</p>
-                {member.isMe && (
-                  <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
-                    You
-                  </span>
-                )}
-              </div>
+function MySquadBoard({ data }: { data: Dashboard }) {
+  if (!data.squad) return null;
+  const squad = data.squad;
+  const members = data.members.filter((member) => member.squadId === squad.id);
+  const inToday = members.filter((member) => member.checkedInToday).length;
 
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold">
-                {member.checkedInToday ? (
-                  <>
-                    <span className="text-forest">Checked in</span>
-                    {member.stepsGoalMetToday && (
-                      <span className="rounded-full bg-forest/10 px-2 py-0.5 text-forest">
-                        Steps goal ✓
-                      </span>
-                    )}
-                    {member.exercisedToday && (
-                      <span className="rounded-full bg-coral/15 px-2 py-0.5 text-coral">
-                        Exercise ✓
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="text-muted">Not yet today</span>
-                )}
-              </div>
-            </div>
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="eyebrow">My squad</p>
+          <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+            {squad.name}
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+            Only the members of your squad. Code: {squad.code}
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 self-start rounded-full bg-ink px-3.5 py-1.5 text-sm font-extrabold text-lime sm:self-auto">
+          {inToday} of {members.length} in today
+        </span>
+      </div>
 
-            <div className="shrink-0 text-right">
-              <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-muted">
-                Check-in
-              </p>
-              <p className="number mt-0.5 text-xl font-black leading-none">
-                {member.checkinStreak}
-                <span className="ml-1 text-[12px] font-bold tracking-normal text-muted">
-                  {member.checkinStreak === 1 ? "day" : "days"}
-                </span>
-              </p>
-              <p className="mt-1 text-[12px] font-semibold text-muted">
-                Exercise: {member.exerciseStreak}{" "}
-                {member.exerciseStreak === 1 ? "day" : "days"}
-              </p>
-            </div>
-          </div>
+      <div className="mt-5 grid gap-x-8 md:grid-cols-2">
+        {members.map((member) => (
+          <MemberRow key={member.id} member={member} />
         ))}
       </div>
     </section>

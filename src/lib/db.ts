@@ -58,6 +58,9 @@ export function ensureSchema(): Promise<void> {
       await db.execute(`CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);`);
       await db.execute(`CREATE TABLE IF NOT EXISTS broadcasts (id INTEGER PRIMARY KEY AUTOINCREMENT, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
       await db.execute(`CREATE TABLE IF NOT EXISTS streak_freezes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, date TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (user_id, date));`);
+      await db.execute(`CREATE TABLE IF NOT EXISTS squads (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, name_key TEXT NOT NULL UNIQUE, code TEXT NOT NULL UNIQUE, created_by INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
+      await db.execute(`CREATE TABLE IF NOT EXISTS squad_members (squad_id INTEGER NOT NULL REFERENCES squads(id) ON DELETE CASCADE, user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE, joined_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (squad_id, user_id));`);
+      await db.execute(`CREATE INDEX IF NOT EXISTS idx_squad_members_squad ON squad_members (squad_id);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_checkins_user_date ON daily_checkins (user_id, date);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_checkins_date ON daily_checkins (date);`);
       await db.execute(`CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);`);

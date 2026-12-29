@@ -100,6 +100,13 @@ export function ensureSchema(): Promise<void> {
         // Column already exists
       }
 
+      // Add nickname_only column (migration for older databases)
+      try {
+        await db.execute("ALTER TABLE users ADD COLUMN nickname_only INTEGER NOT NULL DEFAULT 0");
+      } catch {
+        // Column already exists
+      }
+
       // Seed demo data after schema is ready
       await seedDemoData(db);
     })();

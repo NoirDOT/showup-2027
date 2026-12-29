@@ -53,6 +53,7 @@ export async function POST(request: Request) {
     id: Number(insertResult.lastInsertRowid),
     name,
     nickname: nickname ?? null,
+    nicknameOnly: false,
   };
   await createSession(user.id);
   return Response.json(getDashboard(user, resolveClientDate(body.date)));

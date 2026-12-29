@@ -11,6 +11,7 @@ type SessionRow = {
   id: number;
   name: string;
   nickname: string | null;
+  nickname_only: number;
   expires_at: string;
 };
 
@@ -57,7 +58,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   await ensureSchema();
   const result = await db.execute({
-    sql: `SELECT u.id, u.name, u.nickname, s.expires_at
+    sql: `SELECT u.id, u.name, u.nickname, u.nickname_only, s.expires_at
            FROM sessions s
            JOIN users u ON u.id = s.user_id
            WHERE s.token_hash = ?`,
@@ -75,6 +76,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     id: Number(row.id),
     name: String(row.name),
     nickname: row.nickname ? String(row.nickname) : null,
+    nicknameOnly: Number(row.nickname_only) === 1,
   };
 }
 

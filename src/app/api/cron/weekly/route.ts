@@ -31,7 +31,12 @@ export async function GET(request: Request) {
 
   for (const u of users) {
     try {
-      const user = { id: Number(u.id), name: String(u.name), nickname: null };
+      const user = {
+        id: Number(u.id),
+        name: String(u.name),
+        nickname: null,
+        nicknameOnly: false,
+      };
       const dashboard = await getDashboard(user, today);
       const text = buildWeeklySummaryText(user.name, dashboard.weekStart, dashboard);
 

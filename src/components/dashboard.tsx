@@ -244,6 +244,8 @@ export function DashboardView({
 
         <WeeklyChallengeCard data={data} />
 
+        <LeaderboardNameCard data={data} onUpdate={setData} onNotice={setNotice} />
+
         <ToolsSection />
         <ProfilePhotoCard />
         <PwaInstallPrompt />
@@ -1019,6 +1021,14 @@ function SquadCard({ data, onUpdate, onNotice }: FormProps) {
   );
 }
 
+function boardName(member: Member): string {
+  return member.nicknameOnly && member.nickname ? member.nickname : member.name;
+}
+
+function boardSubName(member: Member): string | null {
+  return member.nicknameOnly ? null : member.nickname;
+}
+
 function MemberRow({ member }: { member: Member }) {
   return (
     <div
@@ -1040,9 +1050,9 @@ function MemberRow({ member }: { member: Member }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate text-sm font-extrabold">
-            {member.name}
-            {member.nickname && (
-              <span className="font-bold text-muted"> ({member.nickname})</span>
+            {boardName(member)}
+            {boardSubName(member) && (
+              <span className="font-bold text-muted"> ({boardSubName(member)})</span>
             )}
           </p>
           {member.isMe && (
@@ -1461,7 +1471,7 @@ function WeeklyChallengeCard({ data }: { data: Dashboard }) {
           >
             <div className="flex items-center gap-3">
               <span className="number text-lg font-black text-muted">#{i + 1}</span>
-              <span className="text-sm font-extrabold">{m.name}</span>
+              <span className="text-sm font-extrabold">{boardName(m)}</span>
             </div>
             <div className="text-right text-sm font-bold text-muted">{m.weeklySteps} steps</div>
           </div>
@@ -1496,7 +1506,7 @@ function Leaderboard({ data }: { data: Dashboard }) {
           >
             <div className="flex items-center gap-3">
               <span className="number text-lg font-black text-muted">#{i + 1}</span>
-              <span className="text-sm font-extrabold">{m.name}</span>
+              <span className="text-sm font-extrabold">{boardName(m)}</span>
               {m.isMe && (
                 <span className="rounded-full bg-ink px-2 py-0.5 text-[12px] font-black uppercase tracking-[0.1em] text-lime">
                   You
@@ -1509,6 +1519,88 @@ function Leaderboard({ data }: { data: Dashboard }) {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+function LeaderboardNameCard({ data, onUpdate, onNotice }: FormProps) {
+  const [nickname, setNickname] = useState(data.user.nickname ?? "");
+  const [nicknameOnly, setNicknameOnly] = useState(data.user.nicknameOnly);
+  const [busy, setBusy] = useState(false);
+  const trimmed = nickname.trim();
+  const canHide = trimmed.length >= 2;
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    const result = await postJson("/api/settings", {
+      nickname: trimmed,
+      nicknameOnly: nicknameOnly && canHide,
+      date: data.date,
+    });
+    setBusy(false);
+    if (!result.ok) {
+      onNotice({ kind: "error", text: result.error });
+      return;
+    }
+    onUpdate(result.data);
+    onNotice({
+      kind: "ok",
+      text: result.data.user.nicknameOnly
+        ? "Saved. Leaderboards now show only your nickname."
+        : "Saved.",
+    });
+  }
+
+  return (
+    <section className="card mt-6 p-5 sm:p-6">
+      <p className="eyebrow">Leaderboard name</p>
+      <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+        How you show up
+      </h2>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
+        Your nickname shows next to your name. You can also choose to show only
+        your nickname on the overall board, your squad board, the weekly
+        challenge and the leaderboard.
+      </p>
+      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
+        <label className="block max-w-sm">
+          <span className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted">
+            Nickname
+          </span>
+          <input
+            value={nickname}
+            onChange={(event) => setNickname(event.target.value)}
+            maxLength={20}
+            placeholder="e.g. Jay"
+            className={SMALL_INPUT}
+          />
+        </label>
+        <label className="flex items-start gap-3 text-sm font-bold">
+          <input
+            type="checkbox"
+            checked={nicknameOnly && canHide}
+            disabled={!canHide}
+            onChange={(event) => setNicknameOnly(event.target.checked)}
+            className="mt-1 h-4 w-4 accent-[var(--color-lime)] disabled:opacity-40"
+          />
+          <span>
+            Show only my nickname on leaderboards
+            <span className="mt-0.5 block text-[13px] font-semibold text-muted">
+              {canHide
+                ? "Your real name is hidden on every board."
+                : "Add a nickname (2 or more characters) to turn this on."}
+            </span>
+          </span>
+        </label>
+        <button
+          type="submit"
+          disabled={busy}
+          className="h-11 self-start rounded-full bg-ink px-5 text-sm font-extrabold text-paper transition hover:bg-forest disabled:cursor-wait disabled:opacity-60"
+        >
+          {busy ? "Saving..." : "Save leaderboard name"}
+        </button>
+      </form>
     </section>
   );
 }

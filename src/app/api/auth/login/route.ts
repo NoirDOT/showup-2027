@@ -15,6 +15,7 @@ type LoginRow = {
   id: number;
   name: string;
   nickname: string | null;
+  nickname_only: number;
   pin_hash: string;
 };
 
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
 
   await ensureSchema();
   const rowResult = await db.execute({
-    sql: "SELECT id, name, nickname, pin_hash FROM users WHERE name_key = ?",
+    sql: "SELECT id, name, nickname, nickname_only, pin_hash FROM users WHERE name_key = ?",
     args: [nameKey],
   });
 
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
     id: Number(row.id),
     name: String(row.name),
     nickname: row.nickname ? String(row.nickname) : null,
+    nicknameOnly: Number(row.nickname_only) === 1,
   };
   await createSession(user.id);
   return Response.json(await getDashboard(user, resolveClientDate(body.date)));

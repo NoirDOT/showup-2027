@@ -2,6 +2,7 @@ export type SessionUser = {
   id: number;
   name: string;
   nickname: string | null;
+  nicknameOnly: boolean;
 };
 
 export type DailyEntry = {
@@ -52,6 +53,7 @@ export type Member = {
   id: number;
   name: string;
   nickname: string | null;
+  nicknameOnly: boolean;
   isMe: boolean;
   checkedInToday: boolean;
   stepsGoalMetToday: boolean;

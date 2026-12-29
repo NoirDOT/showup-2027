@@ -56,5 +56,5 @@ export async function POST(request: Request) {
     nicknameOnly: false,
   };
   await createSession(user.id);
-  return Response.json(getDashboard(user, resolveClientDate(body.date)));
+  return Response.json(await getDashboard(user, resolveClientDate(body.date)));
 }
